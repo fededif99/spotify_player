@@ -36,8 +36,6 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #fff4;backgrou
 #topbar{position:absolute;top:max(10px,1.8vh);right:max(14px,2.2vw);display:flex;align-items:center;gap:10px;z-index:2;opacity:.72}
 #offdot{width:8px;height:8px;border-radius:50%;background:#ff8a80}
 #clock{font-size:14px;font-variant-numeric:tabular-nums;font-weight:600}
-#bamb{padding:6px;border-radius:999px;background:#fff1;display:grid;place-items:center}
-#bamb svg{width:18px;height:18px;fill:#fff}
 #art{touch-action:none;height:min(68vh,34vw);aspect-ratio:1;width:auto;border-radius:12px;object-fit:cover;background:#0004;box-shadow:0 12px 44px #0009;will-change:transform}
 #info{min-width:0;display:flex;flex-direction:column;gap:1.8vh}
 #meta-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -119,8 +117,9 @@ body{
 #topbar{position:static;grid-column:1/-1;gap:12px;opacity:.92;pointer-events:none}
 #topbar button{pointer-events:auto}
 #clock{order:-1;margin-right:auto;font-size:clamp(22px,7vh,46px);font-weight:300;letter-spacing:-.02em;line-height:1;transition:opacity .25s ease}
-#bamb,#bmode{width:clamp(42px,11vh,54px);height:clamp(42px,11vh,54px);padding:0;border-radius:999px;background:#ffffff14;display:grid;place-items:center}
-#bamb svg,#bmode svg{width:clamp(22px,5.5vh,28px);height:clamp(22px,5.5vh,28px);fill:#fff}
+#bamb{width:clamp(42px,11vh,54px);height:clamp(42px,11vh,54px);padding:0;border-radius:999px;background:#ffffff14;display:grid;place-items:center}
+#bamb svg{width:clamp(22px,5.5vh,28px);height:clamp(22px,5.5vh,28px);fill:#fff}
+body.idle #bamb{display:none}
 
 #player{grid-template-rows:auto 1fr;gap:1.5vh 3vw;padding:max(10px,2vh) 4vw max(14px,2.5vh)}
 #art{
@@ -191,7 +190,6 @@ body{
 body.idle{background:#000!important}
 body.idle #topbar #clock{display:none}
 body.idle #topbar{justify-content:flex-end}
-body.idle #bamb{visibility:hidden;pointer-events:none}
 body.idle #art,body.idle #meta-row,body.idle #prog,body.idle #ctl,body.idle #vol-row,body.idle #tabs{display:none!important}
 body.idle #player{grid-template-columns:1fr;justify-items:center}
 body.idle #player #info{background:none;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;align-items:center;opacity:1}
@@ -226,7 +224,6 @@ body.amb #clock{font-weight:200}
   <div id="topbar">
     <span id="offdot" class="hide" title="Offline" aria-label="Offline"></span>
     <span id="clock"></span>
-    <button id="bmode" aria-label="Switch between player and clock" title="Clock / Player view (C)"></button>
     <button id="bamb" aria-label="Toggle ambient OLED mode" title="Ambient OLED mode (A)"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg></button>
   </div>
   <img id="art" alt="Album cover" style="visibility:hidden">
@@ -625,8 +622,6 @@ function render() {
   const isDj = !!(st && st.context && st.context.uri === DJ_URI);
   const showClock = modeOverride === 'clock' || (modeOverride !== 'player' && !it);
   document.body.classList.toggle('idle', showClock);
-  $('bmode').innerHTML = showClock ? ICO_MUSIC : ICO_CLOCK;
-  $('bmode').setAttribute('aria-label', showClock ? 'Switch to player' : 'Switch to clock');
 
   const applyMeta = () => {
     const cur = st && st.item;
@@ -1117,7 +1112,6 @@ function toggleMode(force) {
   }
   render();
 }
-$('bmode').onclick = e => { e.stopPropagation(); toggleMode(); };
 $('bamb').onclick = e => { e.stopPropagation(); toggleAmbient(); };
 $('player').onclick = e => {
   if (document.body.classList.contains('amb') && Date.now() - swipedAt > 300 && !e.target.closest('button, #bar, #art')) toggleAmbient(false);
