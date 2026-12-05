@@ -328,10 +328,19 @@ function toast(msg, actLabel, actHref) {
   toastTimer = setTimeout(() => el.classList.remove('on'), actLabel ? 6500 : 2400);
 }
 
+let resumingFromSpotify = false;
 function noDevice(body) {
+  if (resumingFromSpotify) {
+    // Already came back from Spotify once: don't bounce between the apps again
+    toast('Still can’t reach Spotify. Start playback there, then try again.', 'Open Spotify', 'https://open.spotify.com');
+    return;
+  }
   L.resumeAt = String(Date.now());
   if (body) L.resumeBody = JSON.stringify(body); else L.removeItem('resumeBody');
-  toast('Spotify isn’t reachable. Open it, then come back to resume.', 'Open Spotify', 'https://open.spotify.com');
+  toast('Spotify isn’t reachable. Opening it…', 'Open Spotify', 'https://open.spotify.com');
+  const a = document.createElement('a');
+  a.href = 'spotify://'; a.rel = 'noopener';
+  document.body.append(a); a.click(); a.remove();
 }
 
 /* ---------- auth (PKCE + state, no client secret) ---------- */
@@ -1214,7 +1223,10 @@ function start() {
       if (t > 1500 && t < 180000) {
         let b = null; try { b = L.resumeBody ? JSON.parse(L.resumeBody) : null; } catch (e) {}
         L.removeItem('resumeAt'); L.removeItem('resumeBody');
-        setTimeout(() => b ? playTarget(b) : cmd('play', 'PUT'), 800);
+        setTimeout(() => {
+          resumingFromSpotify = true;
+          Promise.resolve(b ? playTarget(b) : cmd('play', 'PUT')).finally(() => { resumingFromSpotify = false; });
+        }, 800);
       }
     }
   });
