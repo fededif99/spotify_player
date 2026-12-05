@@ -178,13 +178,10 @@ body{
 #toast{background:#2a2a2ef0;border-radius:18px}
 
 /* Idle clock + calendar screen when nothing is playing */
-#idle{display:none;grid-template-columns:1fr auto;align-items:center;gap:clamp(28px,6vw,84px);width:min(940px,90vw);touch-action:none}
+#idle{display:none;grid-template-columns:auto 1fr;align-items:center;gap:clamp(28px,6vw,84px);width:min(940px,90vw);touch-action:none}
 #idle-left{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #idle-time{font-size:clamp(68px,28vh,185px);font-weight:200;letter-spacing:-.04em;line-height:.95;font-variant-numeric:tabular-nums}
-#idle-play{margin-top:2.4vh;width:clamp(50px,13vh,66px);height:clamp(50px,13vh,66px);border-radius:50%;background:#ffffff14;border:1px solid #ffffff18;display:grid;place-items:center;transition:transform .12s,background .15s}
-#idle-play:active{transform:scale(.92);background:#ffffff24}
-#idle-play svg{width:46%;height:46%;fill:#fff;margin-left:2px}
-#idle-cal{background:#ffffff0d;border:1px solid #ffffff14;border-radius:30px;padding:clamp(18px,3.6vh,30px) clamp(20px,2.8vw,32px);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);min-width:clamp(250px,34vw,350px)}
+#idle-cal{order:-1;background:#ffffff0d;border:1px solid #ffffff14;border-radius:30px;padding:clamp(18px,3.6vh,30px) clamp(20px,2.8vw,32px);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);min-width:clamp(250px,34vw,350px)}
 #cal-head{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(14px,2.8vh,20px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ff453a;margin-bottom:1.8vh;padding:0 4px}
 #cal-head span:last-child{color:#ffffff66;font-weight:500;font-size:.82em;letter-spacing:.04em}
 #cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(4px,.85vh,9px) clamp(4px,.75vw,10px);text-align:center;font-variant-numeric:tabular-nums}
@@ -192,7 +189,9 @@ body{
 #cal-grid .cal-d{font-size:clamp(13px,2.6vh,18px);font-weight:500;width:clamp(26px,4.8vh,38px);height:clamp(26px,4.8vh,38px);display:grid;place-items:center;margin:0 auto;border-radius:50%}
 #cal-grid .cal-d.today{background:#ff453a;color:#fff;font-weight:700}
 body.idle{background:#000!important}
-body.idle #topbar #clock,body.idle #bamb{display:none}
+body.idle #topbar #clock{display:none}
+body.idle #topbar{justify-content:flex-end}
+body.idle #bamb{visibility:hidden;pointer-events:none}
 body.idle #art,body.idle #meta-row,body.idle #prog,body.idle #ctl,body.idle #vol-row,body.idle #tabs{display:none!important}
 body.idle #player{grid-template-columns:1fr;justify-items:center}
 body.idle #player #info{background:none;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;align-items:center;opacity:1}
@@ -243,7 +242,6 @@ body.amb #clock{font-weight:200}
     <div id="idle">
       <div id="idle-left">
         <div id="idle-time"></div>
-        <button id="idle-play" aria-label="Resume playback" title="Resume playback"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
       </div>
       <div id="idle-cal" aria-label="Calendar">
         <div id="cal-head"></div>
@@ -329,6 +327,12 @@ function toast(msg, actLabel, actHref) {
   el.classList.add('on');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('on'), actLabel ? 6500 : 2400);
+}
+
+function noDevice(body) {
+  L.resumeAt = String(Date.now());
+  if (body) L.resumeBody = JSON.stringify(body); else L.removeItem('resumeBody');
+  toast('Spotify isn’t reachable. Open it, then come back to resume.', 'Open Spotify', 'https://open.spotify.com');
 }
 
 /* ---------- auth (PKCE + state, no client secret) ---------- */
@@ -703,39 +707,41 @@ $('art').onerror = e => { const a = e.target, u = a.src; if (a.crossOrigin) { a.
 
 /* ---------- controls ---------- */
 async function resumeOnDevice(body) {
-  const tryPlay = (id, b) => api('/me/player/play' + (id ? '?device_id=' + encodeURIComponent(id) : ''), {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const good = r => !!r && (r.ok || r.status === 204);
+  const tryPlay = (id, b) => api('/me/player/play?device_id=' + encodeURIComponent(id), {
     method: 'PUT', ...(b ? { body: JSON.stringify(b) } : {})
   });
-  const tryWithSavedContext = async id => {
-    let r = await tryPlay(id, null);
-    if (r.ok || r.status === 204) return r;
-    r = await api('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [id], play: true }) });
-    if (r.ok || r.status === 204) return r;
+  const attempt = async id => {
+    let r = await tryPlay(id, body);
+    if (good(r) || r.status === 429) return r;
+    // A sleeping Spotify Connect device has to be woken with a transfer, then given a moment to come up
+    await api('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [id], play: false }) });
+    await sleep(1000);
+    r = await tryPlay(id, body);
+    if (good(r) || r.status === 429 || body) return r;
     const lp = loadLastPlay();
     if (lp && lp.item && lp.item.uri) {
       if (lp.context_uri && lp.context_uri !== DJ_URI) {
         r = await tryPlay(id, { context_uri: lp.context_uri, offset: { uri: lp.item.uri }, position_ms: lp.progress_ms || 0 });
-        if (r.ok || r.status === 204) return r;
+        if (good(r) || r.status === 429) return r;
       }
       r = await tryPlay(id, { uris: [lp.item.uri], position_ms: lp.progress_ms || 0 });
-      if (r.ok || r.status === 204) return r;
     }
     return r;
   };
-  if (L.devId) {
-    const r = body ? await tryPlay(L.devId, body) : await tryWithSavedContext(L.devId);
-    if (r && (r.ok || r.status === 204)) return r;
-  }
   const dr = await api('/me/player/devices');
+  let id = null;
   if (dr.ok) {
-    const devs = ((await dr.json()).devices || []).filter(d => !d.is_restricted);
-    const target = devs.find(d => d.id === L.devId) || devs.find(d => d.is_active) || devs[0];
-    if (target) {
-      L.devId = target.id;
-      return body ? await tryPlay(target.id, body) : await tryWithSavedContext(target.id);
-    }
-  }
-  return null;
+    const devs = ((await dr.json()).devices || []).filter(d => d.id && !d.is_restricted);
+    const pick = devs.find(d => d.id === L.devId) || devs.find(d => d.is_active) || (devs.length === 1 ? devs[0] : null);
+    id = pick ? pick.id : null;
+  } else if (dr.status === 429) return dr;
+  else id = L.devId || null;
+  if (!id) return null;
+  const r = await attempt(id);
+  if (good(r)) { L.devId = id; return r; }
+  return r && r.status === 429 ? r : null;
 }
 
 async function cmd(path, m = 'POST') {
@@ -744,8 +750,8 @@ async function cmd(path, m = 'POST') {
     if (r.status === 404 && path === 'play') {
       const rr = await resumeOnDevice(null);
       if (rr && (rr.ok || rr.status === 204)) r = rr;
-      else { toast('No Spotify device found', 'Open Spotify', 'https://open.spotify.com'); return false; }
-    } else if (r.status === 404) { toast('No Spotify device found', 'Open Spotify', 'https://open.spotify.com'); return false; }
+      else { noDevice(); return false; }
+    } else if (r.status === 404) { noDevice(); return false; }
     if (r.status === 403) { toast('Action unavailable (requires Spotify Premium)'); }
   } catch (e) {
     if (e === 'auth') signout();
@@ -765,7 +771,6 @@ $('pp').onclick = () => {
   render();
   cmd(was ? 'pause' : 'play', 'PUT');
 };
-$('idle-play').onclick = () => { L.paused = ''; modeOverride = null; cmd('play', 'PUT'); };
 $('next').onclick = () => cmd('next');
 $('prev').onclick = () => cmd('previous');
 
@@ -918,7 +923,7 @@ async function playTarget(body) {
     if (r.status === 404) {
       const rr = await resumeOnDevice(body);
       if (rr) r = rr;
-      else { toast('No Spotify device found', 'Open Spotify', 'https://open.spotify.com'); return; }
+      else { noDevice(body); return; }
     }
     if (r.ok || r.status === 204) { closePanel(); setTimeout(poll, 450); }
     else toast('Playback failed');
@@ -1187,6 +1192,12 @@ function start() {
       updateWakeLock();
     } else {
       tickClock(); poll(); updateWakeLock(); resetAmbIdle();
+      const t = L.resumeAt ? Date.now() - Number(L.resumeAt) : -1;
+      if (t > 1500 && t < 180000) {
+        let b = null; try { b = L.resumeBody ? JSON.parse(L.resumeBody) : null; } catch (e) {}
+        L.removeItem('resumeAt'); L.removeItem('resumeBody');
+        setTimeout(() => b ? playTarget(b) : cmd('play', 'PUT'), 800);
+      }
     }
   });
 }
