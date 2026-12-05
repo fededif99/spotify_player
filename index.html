@@ -93,8 +93,9 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #fff4;backgrou
 #list .msg{padding:14px 4px;opacity:.65;font-size:14px;line-height:1.45}
 #list a.row{display:block;text-decoration:none;color:inherit}
 #out{flex:none;margin-top:12px;color:#ff8a80;font-size:14px;text-align:left;padding:8px 4px}
-#toast{position:fixed;bottom:max(18px,3vh);left:50%;transform:translateX(-50%) translateY(16px);background:#222e;border:1px solid #fff2;color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:8}
-#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast{position:fixed;bottom:max(18px,3vh);left:50%;transform:translateX(-50%) translateY(16px);background:#222e;border:1px solid #fff2;color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:8;display:flex;align-items:center;gap:12px;max-width:90vw}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+#toast-act{background:#1db954;color:#000;font-weight:700;padding:5px 12px;border-radius:999px;text-decoration:none;white-space:nowrap;font-size:12px}
 #rotate{position:fixed;inset:0;background:#000;display:none;place-items:center;text-align:center;z-index:9;padding:24px;font-size:20px}
 @media (orientation:portrait){body.live #rotate{display:grid}}
 body.amb{background:#000!important}
@@ -118,8 +119,8 @@ body{
 #topbar{position:static;grid-column:1/-1;gap:12px;opacity:.92;pointer-events:none}
 #topbar button{pointer-events:auto}
 #clock{order:-1;margin-right:auto;font-size:clamp(22px,7vh,46px);font-weight:300;letter-spacing:-.02em;line-height:1;transition:opacity .25s ease}
-#bamb{width:clamp(42px,11vh,54px);height:clamp(42px,11vh,54px);padding:0;background:#ffffff14}
-#bamb svg{width:clamp(22px,5.5vh,28px);height:clamp(22px,5.5vh,28px)}
+#bamb,#bmode{width:clamp(42px,11vh,54px);height:clamp(42px,11vh,54px);padding:0;border-radius:999px;background:#ffffff14;display:grid;place-items:center}
+#bamb svg,#bmode svg{width:clamp(22px,5.5vh,28px);height:clamp(22px,5.5vh,28px);fill:#fff}
 
 #player{grid-template-rows:auto 1fr;gap:1.5vh 3vw;padding:max(10px,2vh) 4vw max(14px,2.5vh)}
 #art{
@@ -177,18 +178,18 @@ body{
 #toast{background:#2a2a2ef0;border-radius:18px}
 
 /* Idle clock + calendar screen when nothing is playing */
-#idle{display:none;grid-template-columns:1fr auto;align-items:center;gap:clamp(24px,6vw,72px);width:min(880px,88vw)}
-#idle-left{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
-#idle-time{font-size:clamp(68px,28vh,185px);font-weight:200;letter-spacing:-.035em;line-height:.95;font-variant-numeric:tabular-nums}
-#idle-date{font-size:clamp(16px,4vh,26px);font-weight:500;opacity:.65;margin-top:1.4vh}
-#idle-play{margin-top:2.8vh;width:clamp(48px,12vh,64px);height:clamp(48px,12vh,64px);border-radius:50%;background:#ffffff14;border:1px solid #ffffff18;display:grid;place-items:center;transition:transform .12s,background .15s}
+#idle{display:none;grid-template-columns:1fr auto;align-items:center;gap:clamp(28px,6vw,84px);width:min(940px,90vw);touch-action:none}
+#idle-left{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#idle-time{font-size:clamp(68px,28vh,185px);font-weight:200;letter-spacing:-.04em;line-height:.95;font-variant-numeric:tabular-nums}
+#idle-play{margin-top:2.4vh;width:clamp(50px,13vh,66px);height:clamp(50px,13vh,66px);border-radius:50%;background:#ffffff14;border:1px solid #ffffff18;display:grid;place-items:center;transition:transform .12s,background .15s}
 #idle-play:active{transform:scale(.92);background:#ffffff24}
 #idle-play svg{width:46%;height:46%;fill:#fff;margin-left:2px}
-#idle-cal{background:#ffffff0d;border:1px solid #ffffff14;border-radius:28px;padding:clamp(14px,3vh,24px) clamp(16px,2.4vw,26px);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);min-width:clamp(220px,30vw,310px)}
-#cal-head{font-size:clamp(13px,2.4vh,17px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ff453a;text-align:left;margin-bottom:1.4vh}
-#cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(3px,.7vh,7px) clamp(4px,.7vw,10px);text-align:center;font-variant-numeric:tabular-nums}
-#cal-grid .cal-dow{font-size:clamp(10px,1.8vh,13px);font-weight:600;opacity:.45;padding-bottom:2px}
-#cal-grid .cal-d{font-size:clamp(12px,2.3vh,16px);font-weight:500;width:clamp(24px,4.2vh,34px);height:clamp(24px,4.2vh,34px);display:grid;place-items:center;margin:0 auto;border-radius:50%}
+#idle-cal{background:#ffffff0d;border:1px solid #ffffff14;border-radius:30px;padding:clamp(18px,3.6vh,30px) clamp(20px,2.8vw,32px);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);min-width:clamp(250px,34vw,350px)}
+#cal-head{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(14px,2.8vh,20px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ff453a;margin-bottom:1.8vh;padding:0 4px}
+#cal-head span:last-child{color:#ffffff66;font-weight:500;font-size:.82em;letter-spacing:.04em}
+#cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(4px,.85vh,9px) clamp(4px,.75vw,10px);text-align:center;font-variant-numeric:tabular-nums}
+#cal-grid .cal-dow{font-size:clamp(11px,2.1vh,14px);font-weight:600;opacity:.45;padding-bottom:4px}
+#cal-grid .cal-d{font-size:clamp(13px,2.6vh,18px);font-weight:500;width:clamp(26px,4.8vh,38px);height:clamp(26px,4.8vh,38px);display:grid;place-items:center;margin:0 auto;border-radius:50%}
 #cal-grid .cal-d.today{background:#ff453a;color:#fff;font-weight:700}
 body.idle{background:#000!important}
 body.idle #topbar #clock,body.idle #bamb{display:none}
@@ -226,6 +227,7 @@ body.amb #clock{font-weight:200}
   <div id="topbar">
     <span id="offdot" class="hide" title="Offline" aria-label="Offline"></span>
     <span id="clock"></span>
+    <button id="bmode" aria-label="Switch between player and clock" title="Clock / Player view (C)"></button>
     <button id="bamb" aria-label="Toggle ambient OLED mode" title="Ambient OLED mode (A)"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg></button>
   </div>
   <img id="art" alt="Album cover" style="visibility:hidden">
@@ -241,7 +243,6 @@ body.amb #clock{font-weight:200}
     <div id="idle">
       <div id="idle-left">
         <div id="idle-time"></div>
-        <div id="idle-date"></div>
         <button id="idle-play" aria-label="Resume playback" title="Resume playback"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
       </div>
       <div id="idle-cal" aria-label="Calendar">
@@ -285,7 +286,7 @@ body.amb #clock{font-weight:200}
   <button id="out">Disconnect Spotify</button>
 </aside>
 
-<div id="toast" role="status" aria-live="polite"></div>
+<div id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><a id="toast-act" class="hide" href="https://open.spotify.com" target="_blank" rel="noopener noreferrer">Open Spotify</a></div>
 <div id="rotate">Turn your phone sideways to use the player.</div>
 
 <script>
@@ -299,10 +300,12 @@ const REP_ALL = '<svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm
 const REP_ONE = '<svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z"/></svg>';
 const VOL_ON = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
 const VOL_OFF = '<svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>';
+const ICO_CLOCK = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>';
+const ICO_MUSIC = '<svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>';
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
-let st = null, curUrl = '', curItemKey = '', curTrackKey = '', savedState = null;
+let st = null, curUrl = '', curItemKey = '', curTrackKey = '', savedState = null, modeOverride = null;
 let drag = null, vdrag = null, lastVol = 50;
 let hold = 0, refreshInFlight = null;
 let pollTimer = null, tickTimer = null, endTimer = null, clockTimer = null, idleWlTimer = null, toastTimer = null, metaFadeTimer = null;
@@ -313,12 +316,19 @@ tintCanvas.width = tintCanvas.height = 8;
 const tintCtx = tintCanvas.getContext('2d', { willReadFrequently: true });
 
 /* ---------- feedback ---------- */
-function toast(msg) {
-  const el = $('toast');
-  el.textContent = msg;
+function toast(msg, actLabel, actHref) {
+  const el = $('toast'), act = $('toast-act');
+  $('toast-msg').textContent = msg;
+  if (actLabel && actHref) {
+    act.textContent = actLabel;
+    act.href = actHref;
+    act.classList.remove('hide');
+  } else {
+    act.classList.add('hide');
+  }
   el.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('on'), 2400);
+  toastTimer = setTimeout(() => el.classList.remove('on'), actLabel ? 6500 : 2400);
 }
 
 /* ---------- auth (PKCE + state, no client secret) ---------- */
@@ -376,7 +386,7 @@ async function api(p, o = {}, retried = false) {
 }
 
 function signout() {
-  ['access', 'refresh', 'exp', 'pkv', 'pks', 'scp', 'devId'].forEach(k => L.removeItem(k));
+  ['access', 'refresh', 'exp', 'pkv', 'pks', 'scp', 'devId', 'lastPlay', 'paused'].forEach(k => L.removeItem(k));
   location.reload();
 }
 
@@ -410,7 +420,12 @@ function renderCalendar(d) {
   const key = `${y}-${m}-${today}`;
   if (key === lastCalKey) return;
   lastCalKey = key;
-  $('cal-head').textContent = d.toLocaleDateString([], { month: 'long', year: 'numeric' });
+  $('cal-head').innerHTML = '';
+  const mEl = document.createElement('span');
+  mEl.textContent = d.toLocaleDateString([], { month: 'long' });
+  const yEl = document.createElement('span');
+  yEl.textContent = y;
+  $('cal-head').append(mEl, yEl);
   const grid = $('cal-grid');
   grid.innerHTML = '';
   ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(w => {
@@ -435,7 +450,6 @@ function tickClock() {
   const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   $('clock').textContent = t;
   $('idle-time').textContent = t;
-  $('idle-date').textContent = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
   renderCalendar(d);
   clearTimeout(clockTimer);
   if (!document.hidden) clockTimer = setTimeout(tickClock, (60 - d.getSeconds()) * 1000 - d.getMilliseconds() + 50);
@@ -484,15 +498,54 @@ function schedulePoll() {
   pollTimer = setTimeout(() => poll(), delay);
 }
 
+function saveLastPlay(pMs) {
+  if (!st || !st.item) return;
+  const it = st.item, alb = it.album || it.show;
+  const img = (alb && alb.images && alb.images[0]) || (it.images && it.images[0]);
+  try {
+    L.lastPlay = JSON.stringify({
+      item: {
+        id: it.id || '', uri: it.uri || '', name: it.name || '', type: it.type || 'track',
+        duration_ms: it.duration_ms || 0, is_local: !!it.is_local,
+        artists: it.artists ? it.artists.map(a => ({ name: a.name })) : null,
+        show: it.show ? { name: it.show.name, publisher: it.show.publisher, images: img ? [img] : [] } : null,
+        album: it.album ? { name: it.album.name, images: img ? [img] : [] } : null,
+        images: !it.album && !it.show && img ? [img] : null
+      },
+      context_uri: st.context ? st.context.uri : '',
+      progress_ms: pMs != null ? pMs : now()
+    });
+  } catch (e) {}
+}
+
+function loadLastPlay() {
+  try { return L.lastPlay ? JSON.parse(L.lastPlay) : null; } catch (e) { return null; }
+}
+
 async function poll() {
   if (document.hidden) return;
   if (Date.now() < hold) { schedulePoll(); return; }
   try {
     const r = await api('/me/player?additional_types=track,episode');
     $('offdot').classList.add('hide');
-    if (r.status === 204) { st = null; idleCount++; }
-    else if (r.ok) { st = await r.json(); st.ts = Date.now(); idleCount = 0; }
-    else { schedulePoll(); return; }
+    if (r.status === 204) {
+      idleCount++;
+      const lp = loadLastPlay();
+      if (L.paused === '1' && lp && lp.item) {
+        st = { item: lp.item, context: lp.context_uri ? { uri: lp.context_uri } : null, is_playing: false, progress_ms: lp.progress_ms || 0, ts: Date.now(), _cached: true };
+      } else {
+        st = null;
+      }
+    } else if (r.ok) {
+      st = await r.json();
+      st.ts = Date.now();
+      idleCount = 0;
+      if (st.item) {
+        L.paused = st.is_playing ? '' : '1';
+        saveLastPlay(st.progress_ms);
+        if (st.is_playing && modeOverride === 'player') modeOverride = null;
+      }
+    } else { schedulePoll(); return; }
     render();
     schedulePoll();
   } catch (e) {
@@ -566,7 +619,10 @@ function render() {
   const alb = it && (it.album || it.show);
   const isEp = !!(st && (st.currently_playing_type === 'episode' || (it && it.type === 'episode')));
   const isDj = !!(st && st.context && st.context.uri === DJ_URI);
-  document.body.classList.toggle('idle', !it);
+  const showClock = modeOverride === 'clock' || (modeOverride !== 'player' && !it);
+  document.body.classList.toggle('idle', showClock);
+  $('bmode').innerHTML = showClock ? ICO_MUSIC : ICO_CLOCK;
+  $('bmode').setAttribute('aria-label', showClock ? 'Switch to player' : 'Switch to clock');
 
   const applyMeta = () => {
     const cur = st && st.item;
@@ -647,11 +703,28 @@ $('art').onerror = e => { const a = e.target, u = a.src; if (a.crossOrigin) { a.
 
 /* ---------- controls ---------- */
 async function resumeOnDevice(body) {
-  const opts = { method: 'PUT', ...(body ? { body: JSON.stringify(body) } : {}) };
-  const tryPlay = id => api('/me/player/play' + (id ? '?device_id=' + encodeURIComponent(id) : ''), opts);
-  if (L.devId) {
-    const r = await tryPlay(L.devId);
+  const tryPlay = (id, b) => api('/me/player/play' + (id ? '?device_id=' + encodeURIComponent(id) : ''), {
+    method: 'PUT', ...(b ? { body: JSON.stringify(b) } : {})
+  });
+  const tryWithSavedContext = async id => {
+    let r = await tryPlay(id, null);
     if (r.ok || r.status === 204) return r;
+    r = await api('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [id], play: true }) });
+    if (r.ok || r.status === 204) return r;
+    const lp = loadLastPlay();
+    if (lp && lp.item && lp.item.uri) {
+      if (lp.context_uri && lp.context_uri !== DJ_URI) {
+        r = await tryPlay(id, { context_uri: lp.context_uri, offset: { uri: lp.item.uri }, position_ms: lp.progress_ms || 0 });
+        if (r.ok || r.status === 204) return r;
+      }
+      r = await tryPlay(id, { uris: [lp.item.uri], position_ms: lp.progress_ms || 0 });
+      if (r.ok || r.status === 204) return r;
+    }
+    return r;
+  };
+  if (L.devId) {
+    const r = body ? await tryPlay(L.devId, body) : await tryWithSavedContext(L.devId);
+    if (r && (r.ok || r.status === 204)) return r;
   }
   const dr = await api('/me/player/devices');
   if (dr.ok) {
@@ -659,9 +732,7 @@ async function resumeOnDevice(body) {
     const target = devs.find(d => d.id === L.devId) || devs.find(d => d.is_active) || devs[0];
     if (target) {
       L.devId = target.id;
-      const r = await tryPlay(target.id);
-      if (r.ok || r.status === 204 || body) return r;
-      return api('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [target.id], play: true }) });
+      return body ? await tryPlay(target.id, body) : await tryWithSavedContext(target.id);
     }
   }
   return null;
@@ -673,8 +744,8 @@ async function cmd(path, m = 'POST') {
     if (r.status === 404 && path === 'play') {
       const rr = await resumeOnDevice(null);
       if (rr && (rr.ok || rr.status === 204)) r = rr;
-      else { toast('No Spotify device found — open Spotify on a device'); return false; }
-    } else if (r.status === 404) { toast('No active device — start Spotify on a device first'); return false; }
+      else { toast('No Spotify device found', 'Open Spotify', 'https://open.spotify.com'); return false; }
+    } else if (r.status === 404) { toast('No Spotify device found', 'Open Spotify', 'https://open.spotify.com'); return false; }
     if (r.status === 403) { toast('Action unavailable (requires Spotify Premium)'); }
   } catch (e) {
     if (e === 'auth') signout();
@@ -686,13 +757,15 @@ async function cmd(path, m = 'POST') {
 }
 
 $('pp').onclick = () => {
-  if (!st) { cmd('play', 'PUT'); return; }
+  if (!st) { L.paused = ''; cmd('play', 'PUT'); return; }
   const was = st.is_playing;
   st.progress_ms = now(); st.ts = Date.now(); st.is_playing = !was;
+  L.paused = st.is_playing ? '' : '1';
+  saveLastPlay(st.progress_ms);
   render();
   cmd(was ? 'pause' : 'play', 'PUT');
 };
-$('idle-play').onclick = () => cmd('play', 'PUT');
+$('idle-play').onclick = () => { L.paused = ''; modeOverride = null; cmd('play', 'PUT'); };
 $('next').onclick = () => cmd('next');
 $('prev').onclick = () => cmd('previous');
 
@@ -845,7 +918,7 @@ async function playTarget(body) {
     if (r.status === 404) {
       const rr = await resumeOnDevice(body);
       if (rr) r = rr;
-      else { toast('No Spotify device found — open Spotify on a device'); return; }
+      else { toast('No Spotify device found', 'Open Spotify', 'https://open.spotify.com'); return; }
     }
     if (r.ok || r.status === 204) { closePanel(); setTimeout(poll, 450); }
     else toast('Playback failed');
@@ -1027,10 +1100,36 @@ function toggleAmbient(force) {
   schedulePoll();
 }
 let swipedAt = 0;
+function toggleMode(force) {
+  const isIdle = document.body.classList.contains('idle');
+  const next = force != null ? force : (isIdle ? 'player' : 'clock');
+  modeOverride = next;
+  if (next === 'player' && !st) {
+    const lp = loadLastPlay();
+    if (lp && lp.item) {
+      st = { item: lp.item, context: lp.context_uri ? { uri: lp.context_uri } : null, is_playing: false, progress_ms: lp.progress_ms || 0, ts: Date.now(), _cached: true };
+    }
+  }
+  render();
+}
+$('bmode').onclick = e => { e.stopPropagation(); toggleMode(); };
 $('bamb').onclick = e => { e.stopPropagation(); toggleAmbient(); };
 $('player').onclick = e => {
   if (document.body.classList.contains('amb') && Date.now() - swipedAt > 300 && !e.target.closest('button, #bar, #art')) toggleAmbient(false);
 };
+(() => {
+  const p = $('player'); let y0 = null, x0 = 0;
+  p.addEventListener('pointerdown', e => {
+    if (e.target.closest('button, #bar, #vbar, #panel')) { y0 = null; return; }
+    x0 = e.clientX; y0 = e.clientY;
+  }, { passive: true });
+  p.addEventListener('pointerup', e => {
+    if (y0 == null) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0; y0 = null;
+    if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.5) { swipedAt = Date.now(); toggleMode(); }
+  }, { passive: true });
+  p.addEventListener('pointercancel', () => { y0 = null; }, { passive: true });
+})();
 
 (() => {
   const a = $('art'); let x0 = null, y0 = 0;
@@ -1069,6 +1168,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') { e.preventDefault(); e.shiftKey ? cmd('previous') : jumpBy(-10000); }
   else if (e.key === 'm' || e.key === 'M') { if (!$('vol-row').classList.contains('hide')) $('mute').click(); }
   else if (e.key === 'a' || e.key === 'A') toggleAmbient();
+  else if (e.key === 'c' || e.key === 'C') toggleMode();
 });
 
 /* ---------- start ---------- */
