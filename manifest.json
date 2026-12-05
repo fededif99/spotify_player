@@ -1,6 +1,6 @@
 {
-  "name": "Landscape Player",
-  "short_name": "Player",
+  "name": "Dock",
+  "short_name": "Dock",
   "start_url": "./",
   "display": "standalone",
   "orientation": "landscape",

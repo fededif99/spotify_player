@@ -7,12 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Player">
+<meta name="apple-mobile-web-app-title" content="Dock">
 <meta name="theme-color" content="#111111">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231db954'/%3E%3Cpath d='M18 25c10-3 21-2 30 3m-27 9c8-2 17-1 24 3m-21 8c6-1 13-1 19 2' stroke='%23000' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<title>Landscape Player</title>
+<title>Dock</title>
 <style>
 :root{--bg:#141414;--bg2:#0a0a0a;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
@@ -176,19 +176,31 @@ body{
 #list li.on .row span::before{content:"● ";font-size:9px;vertical-align:middle}
 #toast{background:#2a2a2ef0;border-radius:18px}
 
-/* Idle clock screen when nothing is playing */
-#idle{display:none;flex-direction:column;align-items:center;text-align:center}
-#idle-time{font-size:clamp(68px,26vh,190px);font-weight:200;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
-#idle-date{font-size:clamp(16px,4vh,28px);font-weight:500;opacity:.65;margin-top:1.2vh}
-body.idle #topbar #clock{opacity:0}
+/* Idle clock + calendar screen when nothing is playing */
+#idle{display:none;grid-template-columns:1fr auto;align-items:center;gap:clamp(24px,6vw,72px);width:min(880px,88vw)}
+#idle-left{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+#idle-time{font-size:clamp(68px,28vh,185px);font-weight:200;letter-spacing:-.035em;line-height:.95;font-variant-numeric:tabular-nums}
+#idle-date{font-size:clamp(16px,4vh,26px);font-weight:500;opacity:.65;margin-top:1.4vh}
+#idle-play{margin-top:2.8vh;width:clamp(48px,12vh,64px);height:clamp(48px,12vh,64px);border-radius:50%;background:#ffffff14;border:1px solid #ffffff18;display:grid;place-items:center;transition:transform .12s,background .15s}
+#idle-play:active{transform:scale(.92);background:#ffffff24}
+#idle-play svg{width:46%;height:46%;fill:#fff;margin-left:2px}
+#idle-cal{background:#ffffff0d;border:1px solid #ffffff14;border-radius:28px;padding:clamp(14px,3vh,24px) clamp(16px,2.4vw,26px);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);min-width:clamp(220px,30vw,310px)}
+#cal-head{font-size:clamp(13px,2.4vh,17px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ff453a;text-align:left;margin-bottom:1.4vh}
+#cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(3px,.7vh,7px) clamp(4px,.7vw,10px);text-align:center;font-variant-numeric:tabular-nums}
+#cal-grid .cal-dow{font-size:clamp(10px,1.8vh,13px);font-weight:600;opacity:.45;padding-bottom:2px}
+#cal-grid .cal-d{font-size:clamp(12px,2.3vh,16px);font-weight:500;width:clamp(24px,4.2vh,34px);height:clamp(24px,4.2vh,34px);display:grid;place-items:center;margin:0 auto;border-radius:50%}
+#cal-grid .cal-d.today{background:#ff453a;color:#fff;font-weight:700}
+body.idle{background:#000!important}
+body.idle #topbar #clock,body.idle #bamb{display:none}
 body.idle #art,body.idle #meta-row,body.idle #prog,body.idle #ctl,body.idle #vol-row,body.idle #tabs{display:none!important}
 body.idle #player{grid-template-columns:1fr;justify-items:center}
-body.idle #player #info{background:none;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;gap:3.5vh;align-items:center}
-body.idle #idle{display:flex}
+body.idle #player #info{background:none;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;align-items:center;opacity:1}
+body.idle #idle{display:grid}
 
 /* Ambient mode becomes StandBy night mode: red on black + burn-in drift */
 @keyframes burnin{0%,100%{transform:translate(0,0)}25%{transform:translate(8px,5px)}50%{transform:translate(-7px,8px)}75%{transform:translate(-8px,-6px)}}
-body.amb #player{filter:brightness(.62) sepia(1) saturate(7) hue-rotate(-38deg);animation:burnin 480s ease-in-out infinite}
+body.amb:not(.idle) #player{filter:brightness(.62) sepia(1) saturate(7) hue-rotate(-38deg)}
+body.amb #player{animation:burnin 480s ease-in-out infinite}
 body.amb #art{opacity:.55;box-shadow:none}
 body.amb #player #info{background:none;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;opacity:.8}
 body.amb #clock{font-weight:200}
@@ -227,8 +239,15 @@ body.amb #clock{font-weight:200}
       <button id="like" class="hide" aria-label="Save to library"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
     </div>
     <div id="idle">
-      <div id="idle-time"></div>
-      <div id="idle-date"></div>
+      <div id="idle-left">
+        <div id="idle-time"></div>
+        <div id="idle-date"></div>
+        <button id="idle-play" aria-label="Resume playback" title="Resume playback"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+      </div>
+      <div id="idle-cal" aria-label="Calendar">
+        <div id="cal-head"></div>
+        <div id="cal-grid"></div>
+      </div>
     </div>
     <div id="prog">
       <div id="bar" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="track"><div id="fill"></div></div></div>
@@ -385,12 +404,39 @@ async function updateWakeLock() {
 }
 
 /* ---------- clock (minute-aligned, zero wasted wakeups) ---------- */
+let lastCalKey = '';
+function renderCalendar(d) {
+  const y = d.getFullYear(), m = d.getMonth(), today = d.getDate();
+  const key = `${y}-${m}-${today}`;
+  if (key === lastCalKey) return;
+  lastCalKey = key;
+  $('cal-head').textContent = d.toLocaleDateString([], { month: 'long', year: 'numeric' });
+  const grid = $('cal-grid');
+  grid.innerHTML = '';
+  ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(w => {
+    const el = document.createElement('span');
+    el.className = 'cal-dow';
+    el.textContent = w;
+    grid.append(el);
+  });
+  const firstDow = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  for (let i = 0; i < firstDow; i++) grid.append(document.createElement('span'));
+  for (let day = 1; day <= daysInMonth; day++) {
+    const el = document.createElement('span');
+    el.className = 'cal-d' + (day === today ? ' today' : '');
+    el.textContent = day;
+    grid.append(el);
+  }
+}
+
 function tickClock() {
   const d = new Date();
   const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   $('clock').textContent = t;
   $('idle-time').textContent = t;
   $('idle-date').textContent = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+  renderCalendar(d);
   clearTimeout(clockTimer);
   if (!document.hidden) clockTimer = setTimeout(tickClock, (60 - d.getSeconds()) * 1000 - d.getMilliseconds() + 50);
 }
@@ -565,7 +611,7 @@ function render() {
   }
 
   $('pp').innerHTML = st && st.is_playing ? PAUSE : PLAY;
-  document.title = it ? it.name : 'Landscape Player';
+  document.title = it ? it.name : 'Dock';
 
   $('rw15').classList.toggle('hide', !isEp);
   $('ff15').classList.toggle('hide', !isEp);
@@ -646,6 +692,7 @@ $('pp').onclick = () => {
   render();
   cmd(was ? 'pause' : 'play', 'PUT');
 };
+$('idle-play').onclick = () => cmd('play', 'PUT');
 $('next').onclick = () => cmd('next');
 $('prev').onclick = () => cmd('previous');
 
