@@ -102,7 +102,87 @@ body.amb #art{opacity:.38;box-shadow:none}
 body.amb #info{opacity:.58}
 body.amb #like,body.amb #shuf,body.amb #rep,body.amb #vol-row,body.amb #tabs,body.amb #rw15,body.amb #ff15{display:none!important}
 body.amb #topbar{opacity:.45}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* ===== StandBy-style theme + enhancements ===== */
+@property --bg{syntax:'<color>';inherits:true;initial-value:#141414}
+@property --bg2{syntax:'<color>';inherits:true;initial-value:#0a0a0a}
+:root{transition:--bg .9s ease,--bg2 .9s ease}
+
+body{
+  font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
+  background:radial-gradient(130% 100% at 18% 50%,color-mix(in srgb,var(--bg) 55%,#000) 0%,#000 72%);
+  background-color:#000;
+}
+
+#topbar{top:max(8px,1.6vh);left:4vw;right:4vw;gap:12px;opacity:.92;pointer-events:none}
+#topbar button{pointer-events:auto}
+#clock{order:-1;margin-right:auto;font-size:clamp(22px,7vh,46px);font-weight:300;letter-spacing:-.02em;line-height:1;transition:opacity .25s ease}
+#bamb{padding:7px;background:#ffffff14}
+
+#player{gap:3vw}
+#art{
+  height:min(72vh,36vw);border-radius:24px;
+  box-shadow:0 0 0 1px #ffffff14,0 18px 50px #000a,0 18px 65px -4px var(--bg);
+  transition:opacity .28s ease;
+}
+#player #info{
+  background:#ffffff0f;border:1px solid #ffffff12;border-radius:30px;
+  padding:2.6vh 2.4vw;gap:1.5vh;align-self:center;
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+}
+#meta-text{flex:1;min-width:0;transition:opacity .18s ease}
+#art.fading,#meta-text.fading{opacity:0!important}
+
+/* Scrolling for long titles */
+#title{display:block;white-space:nowrap;overflow:hidden;font-weight:650;letter-spacing:-.015em}
+#title-in{display:inline-block;will-change:transform}
+#title.scroll{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%)}
+#title.scroll #title-in{padding-right:8px;animation:titleScroll var(--sdur,10s) ease-in-out infinite}
+@keyframes titleScroll{0%,18%{transform:translateX(0)}48%,68%{transform:translateX(var(--dx,0px))}96%,100%{transform:translateX(0)}}
+
+/* Progress and volume bars + touch-grow scrubbing */
+#track,#vtrack{height:8px;border-radius:4px;background:#ffffff26;transition:height .16s ease,border-radius .16s ease}
+#fill,#vfill{border-radius:4px;transition:border-radius .16s ease}
+#bar:active #track,#vbar:active #vtrack{height:15px;border-radius:8px}
+#bar:active #fill,#vbar:active #vfill{border-radius:8px}
+#times{font-size:12px;opacity:.55}
+
+/* Controls: glass play button, white active states with a dot */
+#ctl #pp{width:clamp(56px,15vh,80px);height:clamp(56px,15vh,80px);background:#ffffff26}
+#ctl #pp svg{fill:#fff!important}
+#ctl .sm{position:relative}
+#ctl .sm svg{opacity:.5}
+#ctl .sm.on svg{fill:#fff;opacity:1}
+#ctl .sm.on::after{content:"";position:absolute;bottom:-1px;left:50%;width:4px;height:4px;border-radius:50%;background:#fff;transform:translateX(-50%)}
+#like.on svg{fill:#ff375f;stroke:#ff375f}
+#tabs button{background:#ffffff14;padding:8px 16px;font-size:13px;font-weight:600}
+
+/* Library panel as a glass sheet */
+#backdrop{background:#000a}
+#panel{width:min(460px,74vw);background:#16161aeb;border-radius:30px 0 0 30px;border-left:1px solid #ffffff14}
+#list li{border-bottom-color:#ffffff10}
+#list .row{padding:13px 6px;font-size:16px}
+#list li.on .row{color:#fff;font-weight:700}
+#list li.on .row span::before{content:"● ";font-size:9px;vertical-align:middle}
+#toast{background:#2a2a2ef0;border-radius:18px}
+
+/* Idle clock screen when nothing is playing */
+#idle{display:none;flex-direction:column;align-items:center;text-align:center}
+#idle-time{font-size:clamp(68px,26vh,190px);font-weight:200;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+#idle-date{font-size:clamp(16px,4vh,28px);font-weight:500;opacity:.65;margin-top:1.2vh}
+body.idle #topbar #clock{opacity:0}
+body.idle #art,body.idle #meta-row,body.idle #prog,body.idle #ctl,body.idle #vol-row{display:none!important}
+body.idle #player{grid-template-columns:1fr;justify-items:center}
+body.idle #player #info{background:none;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;gap:3.5vh;align-items:center}
+body.idle #idle{display:flex}
+
+/* Ambient mode becomes StandBy night mode: red on black + burn-in drift */
+@keyframes burnin{0%,100%{transform:translate(0,0)}25%{transform:translate(8px,5px)}50%{transform:translate(-7px,8px)}75%{transform:translate(-8px,-6px)}}
+body.amb #player{filter:brightness(.62) sepia(1) saturate(7) hue-rotate(-38deg);animation:burnin 480s ease-in-out infinite}
+body.amb #art{opacity:.55;box-shadow:none}
+body.amb #player #info{background:none;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;opacity:.8}
+body.amb #clock{font-weight:200}
 </style>
 </head>
 <body>
@@ -131,13 +211,17 @@ body.amb #topbar{opacity:.45}
   <div id="info">
     <div id="meta-row">
       <div id="meta-text">
-        <div id="title">Nothing playing</div>
+        <div id="title"><span id="title-in">Nothing playing</span></div>
         <div id="artist"></div>
         <div id="album"></div>
       </div>
       <button id="like" class="hide" aria-label="Save to library"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
     </div>
-    <div>
+    <div id="idle">
+      <div id="idle-time"></div>
+      <div id="idle-date"></div>
+    </div>
+    <div id="prog">
       <div id="bar" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="track"><div id="fill"></div></div></div>
       <div id="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
     </div>
@@ -190,10 +274,10 @@ const VOL_OFF = '<svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
-let st = null, curUrl = '', curItemKey = '', savedState = null;
+let st = null, curUrl = '', curItemKey = '', curTrackKey = '', savedState = null;
 let drag = null, vdrag = null, lastVol = 50;
 let hold = 0, refreshInFlight = null;
-let pollTimer = null, tickTimer = null, endTimer = null, clockTimer = null, idleWlTimer = null, toastTimer = null;
+let pollTimer = null, tickTimer = null, endTimer = null, clockTimer = null, idleWlTimer = null, toastTimer = null, metaFadeTimer = null;
 let wl = null, idleCount = 0;
 let panelReq = 0, panelAbort = null;
 const tintCanvas = document.createElement('canvas');
@@ -294,7 +378,10 @@ async function updateWakeLock() {
 /* ---------- clock (minute-aligned, zero wasted wakeups) ---------- */
 function tickClock() {
   const d = new Date();
-  $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  $('clock').textContent = t;
+  $('idle-time').textContent = t;
+  $('idle-date').textContent = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
   clearTimeout(clockTimer);
   if (!document.hidden) clockTimer = setTimeout(tickClock, (60 - d.getSeconds()) * 1000 - d.getMilliseconds() + 50);
 }
@@ -406,21 +493,63 @@ function renderVolume(pct) {
   $('mute').innerHTML = v === 0 ? VOL_OFF : VOL_ON;
 }
 
+function updateTitleScroll() {
+  const box = $('title'), inner = $('title-in');
+  if (!box || !inner) return;
+  box.classList.remove('scroll');
+  if (document.body.classList.contains('idle')) return;
+  const overflow = inner.scrollWidth - box.clientWidth;
+  if (overflow > 4) {
+    box.style.setProperty('--dx', `-${overflow + 8}px`);
+    box.style.setProperty('--sdur', `${Math.max(7, Math.round(overflow / 28) + 4)}s`);
+    box.classList.add('scroll');
+  }
+}
+
 function render() {
   const it = st && st.item, a = $('art');
   const alb = it && (it.album || it.show);
   const isEp = !!(st && (st.currently_playing_type === 'episode' || (it && it.type === 'episode')));
   const isDj = !!(st && st.context && st.context.uri === DJ_URI);
-  $('title').textContent = it ? it.name : 'Nothing playing';
-  $('artist').textContent = it ? (it.artists ? it.artists.map(x => x.name).join(', ') : (it.show ? it.show.publisher : '')) : 'Start playback in Spotify or pick a device.';
-  $('album').textContent = isDj ? ('Spotify AI DJ' + (alb ? ' • ' + alb.name : '')) : (alb ? alb.name : '');
+  document.body.classList.toggle('idle', !it);
+
+  const applyMeta = () => {
+    const cur = st && st.item;
+    const calb = cur && (cur.album || cur.show);
+    const cdj = !!(st && st.context && st.context.uri === DJ_URI);
+    $('title-in').textContent = cur ? cur.name : 'Nothing playing';
+    $('artist').textContent = cur ? (cur.artists ? cur.artists.map(x => x.name).join(', ') : (cur.show ? cur.show.publisher : '')) : 'Start playback in Spotify or pick a device.';
+    $('album').textContent = cdj ? ('Spotify AI DJ' + (calb ? ' • ' + calb.name : '')) : (calb ? calb.name : '');
+    updateTitleScroll();
+  };
+
+  const trackKey = it ? (it.uri || it.name) : '';
+  const trackChanged = trackKey !== curTrackKey;
+  const hadTrack = !!curTrackKey;
+  curTrackKey = trackKey;
+  if (trackChanged && hadTrack && it) {
+    clearTimeout(metaFadeTimer);
+    $('meta-text').classList.add('fading');
+    metaFadeTimer = setTimeout(() => {
+      metaFadeTimer = null;
+      applyMeta();
+      $('meta-text').classList.remove('fading');
+    }, 180);
+  } else if (!metaFadeTimer) {
+    applyMeta();
+    $('meta-text').classList.remove('fading');
+  }
 
   const url = it ? ((alb && alb.images && alb.images[0]) || (it.images && it.images[0]) || {}).url || '' : '';
   if (url !== curUrl) {
     curUrl = url;
     a.style.visibility = url ? 'visible' : 'hidden';
-    if (url) { a.crossOrigin = 'anonymous'; a.src = url; }
-    else {
+    if (url) {
+      a.classList.add('fading');
+      a.crossOrigin = 'anonymous';
+      a.src = url;
+    } else {
+      a.classList.remove('fading');
       document.documentElement.style.setProperty('--bg', '#141414');
       document.documentElement.style.setProperty('--bg2', '#0a0a0a');
     }
@@ -457,8 +586,8 @@ function render() {
   updateWakeLock();
 }
 
-$('art').onload = e => tint(e.target);
-$('art').onerror = e => { const a = e.target, u = a.src; if (a.crossOrigin) { a.removeAttribute('crossorigin'); a.src = ''; a.src = u; } };
+$('art').onload = e => { tint(e.target); e.target.classList.remove('fading'); };
+$('art').onerror = e => { const a = e.target, u = a.src; if (a.crossOrigin) { a.removeAttribute('crossorigin'); a.src = ''; a.src = u; } else a.classList.remove('fading'); };
 
 /* ---------- controls ---------- */
 async function cmd(path, m = 'POST') {
@@ -831,6 +960,7 @@ $('player').onclick = e => {
     if (x0 == null) return;
     const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
     a.style.transition = 'transform .22s, opacity .22s'; a.style.transform = ''; a.style.opacity = '';
+    setTimeout(() => { if (x0 == null) a.style.transition = ''; }, 230);
     if (cancel) return;
     if (Math.abs(dx) > 12 || Math.abs(dy) > 12) swipedAt = Date.now();
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) cmd(dx < 0 ? 'next' : 'previous');
@@ -862,6 +992,7 @@ function start() {
   tickClock(); render(); poll(); resetAmbIdle();
   document.addEventListener('pointerdown', resetAmbIdle, { passive: true });
   document.addEventListener('keydown', resetAmbIdle, { passive: true });
+  window.addEventListener('resize', updateTitleScroll);
   window.addEventListener('offline', () => $('offdot').classList.remove('hide'));
   window.addEventListener('online', () => { $('offdot').classList.add('hide'); poll(); });
   document.addEventListener('visibilitychange', () => {
