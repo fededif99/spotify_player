@@ -1,0 +1,13 @@
+# OS / Finder / Explorer
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Logs & local env
+*.log
+.env

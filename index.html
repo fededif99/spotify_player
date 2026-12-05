@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://accounts.spotify.com https://api.spotify.com; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; manifest-src 'self'; connect-src https://accounts.spotify.com https://api.spotify.com; base-uri 'none'; form-action 'none';">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#111111">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231db954'/%3E%3Cpath d='M18 25c10-3 21-2 30 3m-27 9c8-2 17-1 24 3m-21 8c6-1 13-1 19 2' stroke='%23000' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <title>Landscape Player</title>
 <style>
 :root{--bg:#141414;--bg2:#0a0a0a;color-scheme:dark}
@@ -33,6 +34,7 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #fff4;backgrou
 #setup .note{opacity:.65;font-size:14px;margin-top:14px}
 #player{position:relative;height:100%;display:grid;grid-template-columns:auto 1fr;gap:3.5vw;align-items:center;padding:3vh 4vw}
 #topbar{position:absolute;top:max(10px,1.8vh);right:max(14px,2.2vw);display:flex;align-items:center;gap:10px;z-index:2;opacity:.72}
+#offdot{width:8px;height:8px;border-radius:50%;background:#ff8a80}
 #clock{font-size:14px;font-variant-numeric:tabular-nums;font-weight:600}
 #bamb{padding:6px;border-radius:999px;background:#fff1;display:grid;place-items:center}
 #bamb svg{width:18px;height:18px;fill:#fff}
@@ -98,7 +100,7 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #fff4;backgrou
 body.amb{background:#000!important}
 body.amb #art{opacity:.38;box-shadow:none}
 body.amb #info{opacity:.58}
-body.amb #like,body.amb #shuf,body.amb #rep,body.amb #vol-row,body.amb #tabs,body.amb #prev,body.amb #next,body.amb #rw15,body.amb #ff15{display:none!important}
+body.amb #like,body.amb #shuf,body.amb #rep,body.amb #vol-row,body.amb #tabs,body.amb #rw15,body.amb #ff15{display:none!important}
 body.amb #topbar{opacity:.45}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
@@ -121,6 +123,7 @@ body.amb #topbar{opacity:.45}
 
 <section id="player" class="hide">
   <div id="topbar">
+    <span id="offdot" class="hide" title="Offline" aria-label="Offline"></span>
     <span id="clock"></span>
     <button id="bamb" aria-label="Toggle ambient OLED mode" title="Ambient OLED mode (A)"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg></button>
   </div>
@@ -176,7 +179,7 @@ body.amb #topbar{opacity:.45}
 <script>
 const $ = id => document.getElementById(id), L = localStorage;
 const REDIR = location.origin + location.pathname.replace(/index\.html$/, '');
-const SCOPE = 'user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-library-read user-library-modify user-read-recently-played';
+const SCOPE = 'user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-library-read user-library-modify';
 const DJ_URI = 'spotify:playlist:37i9dQZF1EYkqdzj48dyYq';
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
@@ -344,6 +347,7 @@ async function poll() {
   if (Date.now() < hold) { schedulePoll(); return; }
   try {
     const r = await api('/me/player?additional_types=track,episode');
+    $('offdot').classList.add('hide');
     if (r.status === 204) { st = null; idleCount++; }
     else if (r.ok) { st = await r.json(); st.ts = Date.now(); idleCount = 0; }
     else { schedulePoll(); return; }
@@ -351,7 +355,7 @@ async function poll() {
     schedulePoll();
   } catch (e) {
     if (e === 'auth') signout();
-    else schedulePoll();
+    else { $('offdot').classList.remove('hide'); schedulePoll(); }
   }
 }
 
@@ -592,6 +596,7 @@ function closePanel() {
   $('panel').classList.remove('open');
   $('backdrop').classList.remove('open');
   if (panelAbort) { panelAbort.abort(); panelAbort = null; }
+  resetAmbIdle();
 }
 
 function addRow(ul, title, sub, on, fn, actLabel, actFn) {
@@ -789,30 +794,50 @@ $('bdj').onclick = () => openPanel('dj');
 $('pback').onclick = () => { $('panel').dataset.k = ''; openPanel('pl'); };
 
 /* ---------- ambient OLED mode + gestures + keyboard ---------- */
+let ambIdleTimer = null;
+function resetAmbIdle() {
+  clearTimeout(ambIdleTimer);
+  if (!document.body.classList.contains('live') || document.hidden || $('panel').classList.contains('open')) return;
+  ambIdleTimer = setTimeout(() => {
+    if (!document.body.classList.contains('amb') && !$('panel').classList.contains('open') && !document.hidden) {
+      toggleAmbient(true);
+    }
+  }, 120000);
+}
 function toggleAmbient(force) {
   const next = force != null ? force : !document.body.classList.contains('amb');
   document.body.classList.toggle('amb', next);
   if (next) closePanel();
+  else resetAmbIdle();
   schedulePoll();
 }
 let swipedAt = 0;
 $('bamb').onclick = e => { e.stopPropagation(); toggleAmbient(); };
 $('player').onclick = e => {
-  if (document.body.classList.contains('amb') && Date.now() - swipedAt > 300 && !e.target.closest('button, #bar')) toggleAmbient(false);
+  if (document.body.classList.contains('amb') && Date.now() - swipedAt > 300 && !e.target.closest('button, #bar, #art')) toggleAmbient(false);
 };
 
 (() => {
   const a = $('art'); let x0 = null, y0 = 0;
   a.onpointerdown = e => { x0 = e.clientX; y0 = e.clientY; a.setPointerCapture(e.pointerId); a.style.transition = 'none'; };
-  a.onpointermove = e => { if (x0 != null) a.style.transform = 'translateX(' + (e.clientX - x0) * .45 + 'px)'; };
-  const end = e => {
+  a.onpointermove = e => {
+    if (x0 == null) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    const ready = Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5;
+    a.style.transform = `translateX(${dx * .45}px)${ready ? ' scale(.96)' : ''}`;
+    a.style.opacity = ready ? '.55' : '';
+  };
+  const end = (e, cancel) => {
     if (x0 == null) return;
     const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
-    a.style.transition = 'transform .22s'; a.style.transform = '';
+    a.style.transition = 'transform .22s, opacity .22s'; a.style.transform = ''; a.style.opacity = '';
+    if (cancel) return;
     if (Math.abs(dx) > 12 || Math.abs(dy) > 12) swipedAt = Date.now();
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) cmd(dx < 0 ? 'next' : 'previous');
+    else if (Math.abs(dx) <= 10 && Math.abs(dy) <= 10) $('pp').click();
   };
-  a.onpointerup = end; a.onpointercancel = end;
+  a.onpointerup = e => end(e, false);
+  a.onpointercancel = e => end(e, true);
 })();
 
 $('x').onclick = closePanel;
@@ -834,13 +859,17 @@ document.addEventListener('keydown', e => {
 function start() {
   document.body.classList.add('live');
   $('setup').classList.add('hide'); $('player').classList.remove('hide');
-  tickClock(); render(); poll();
+  tickClock(); render(); poll(); resetAmbIdle();
+  document.addEventListener('pointerdown', resetAmbIdle, { passive: true });
+  document.addEventListener('keydown', resetAmbIdle, { passive: true });
+  window.addEventListener('offline', () => $('offdot').classList.remove('hide'));
+  window.addEventListener('online', () => { $('offdot').classList.add('hide'); poll(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      clearTimeout(pollTimer); clearTimeout(tickTimer); clearTimeout(endTimer); clearTimeout(clockTimer);
+      clearTimeout(pollTimer); clearTimeout(tickTimer); clearTimeout(endTimer); clearTimeout(clockTimer); clearTimeout(ambIdleTimer);
       updateWakeLock();
     } else {
-      tickClock(); poll(); updateWakeLock();
+      tickClock(); poll(); updateWakeLock(); resetAmbIdle();
     }
   });
 }
