@@ -595,8 +595,7 @@ async function checkSaved(it) {
   $('like').classList.remove('on');
   if (!key) return;
   try {
-    const ep = it.type === 'episode' ? '/me/episodes/contains?ids=' : '/me/tracks/contains?ids=';
-    const r = await api(ep + encodeURIComponent(it.id));
+    const r = await api('/me/library/contains?uris=' + encodeURIComponent(it.uri));
     if (r.ok && curItemKey === key) {
       const arr = await r.json();
       savedState = !!(arr && arr[0]);
@@ -806,13 +805,12 @@ $('rep').onclick = () => {
 
 $('like').onclick = async () => {
   const it = st && st.item;
-  if (!it || !it.id || savedState == null) return;
+  if (!it || !it.uri || savedState == null) return;
   const next = !savedState;
   savedState = next;
   $('like').classList.toggle('on', next);
   try {
-    const ep = (it.type === 'episode' ? '/me/episodes?ids=' : '/me/tracks?ids=') + encodeURIComponent(it.id);
-    const r = await api(ep, { method: next ? 'PUT' : 'DELETE' });
+    const r = await api('/me/library?uris=' + encodeURIComponent(it.uri), { method: next ? 'PUT' : 'DELETE' });
     if (!r.ok) throw 0;
     toast(next ? 'Saved to library' : 'Removed from library');
   } catch (e) {
@@ -981,7 +979,7 @@ function addLinkRow(ul, title, sub, href) {
 async function loadLikedPage(ul, path, uris, reqId, sig) {
   const r = await api(path, { signal: sig });
   if (reqId !== panelReq) return;
-  if (!r.ok) throw 0;
+  if (!r.ok) throw r.status;
   const j = await r.json();
   const prevLoad = ul.querySelector('.more-row');
   if (prevLoad) prevLoad.remove();
@@ -1082,7 +1080,10 @@ async function openPanel(kind) {
   } catch (e) {
     if (e.name !== 'AbortError' && reqId === panelReq) {
       ul.innerHTML = '';
-      addMsg(ul, 'Could not load this list. Try again in a moment.');
+      if (e === 403 && kind === 'like') {
+        addMsg(ul, 'Spotify hasn’t given this app access to your saved songs yet.');
+        addRow(ul, 'Reconnect Spotify', 'Approve library access, then come back', false, () => login());
+      } else addMsg(ul, 'Could not load this list. Try again in a moment.');
     }
   }
 }
