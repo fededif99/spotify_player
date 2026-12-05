@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; connect-src https://accounts.spotify.com https://api.spotify.com; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://accounts.spotify.com https://api.spotify.com; base-uri 'none'; form-action 'none';">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Player">
 <meta name="theme-color" content="#111111">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231db954'/%3E%3Cpath d='M18 25c10-3 21-2 30 3m-27 9c8-2 17-1 24 3m-21 8c6-1 13-1 19 2' stroke='%23000' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>Landscape Player</title>
 <style>
 :root{--bg:#141414;--bg2:#0a0a0a;color-scheme:dark}
@@ -30,12 +31,12 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #fff4;backgrou
 .ghost{background:#fff2;color:#fff;padding:6px 14px;font-weight:500;margin-left:6px}
 #err{color:#ff8a80;margin-top:10px;min-height:1.2em}
 #setup .note{opacity:.65;font-size:14px;margin-top:14px}
-#player{position:relative;height:100%;display:grid;grid-template-columns:auto 1fr;gap:4.5vw;align-items:center;padding:3vh 4vw}
+#player{position:relative;height:100%;display:grid;grid-template-columns:auto 1fr;gap:3.5vw;align-items:center;padding:3vh 4vw}
 #topbar{position:absolute;top:max(10px,1.8vh);right:max(14px,2.2vw);display:flex;align-items:center;gap:10px;z-index:2;opacity:.72}
 #clock{font-size:14px;font-variant-numeric:tabular-nums;font-weight:600}
 #bamb{padding:6px;border-radius:999px;background:#fff1;display:grid;place-items:center}
 #bamb svg{width:18px;height:18px;fill:#fff}
-#art{touch-action:none;height:min(84vh,46vw);aspect-ratio:1;width:auto;border-radius:12px;object-fit:cover;background:#0004;box-shadow:0 12px 44px #0009;will-change:transform}
+#art{touch-action:none;height:min(68vh,34vw);aspect-ratio:1;width:auto;border-radius:12px;object-fit:cover;background:#0004;box-shadow:0 12px 44px #0009;will-change:transform}
 #info{min-width:0;display:flex;flex-direction:column;gap:1.8vh}
 #meta-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 #meta-text{min-width:0}
@@ -53,14 +54,14 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #fff4;backgrou
 #fill.anim{transition:transform .5s linear}
 #times{display:flex;justify-content:space-between;font-size:13px;opacity:.6;font-variant-numeric:tabular-nums;margin-top:-4px}
 #ctl{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3.8vw,44px)}
-#ctl button{display:grid;place-items:center;padding:6px;border-radius:50%;transition:opacity .15s,transform .1s}
+#ctl button{flex:none;display:grid;place-items:center;padding:6px;border-radius:50%;transition:opacity .15s,transform .1s}
 #ctl button:active{transform:scale(.92)}
 #ctl svg{width:clamp(24px,6.5vh,40px);height:clamp(24px,6.5vh,40px);fill:#fff}
 #ctl .sm svg{width:clamp(20px,4.8vh,28px);height:clamp(20px,4.8vh,28px);opacity:.55}
 #ctl .sm.on svg{fill:#1db954;opacity:1}
 #ctl .sk svg{width:clamp(22px,5.4vh,34px);height:clamp(22px,5.4vh,34px)}
 #ctl .dis{opacity:.25;pointer-events:none}
-#pp{background:#fff;border-radius:50%;width:clamp(54px,14.5vh,78px);height:clamp(54px,14.5vh,78px)}
+#pp{flex:none;aspect-ratio:1;background:#fff;border-radius:50%;width:clamp(54px,14.5vh,78px);height:clamp(54px,14.5vh,78px)}
 #pp svg{fill:#000!important;width:54%!important;height:54%!important}
 #vol-row{display:flex;align-items:center;gap:10px;max-width:340px;width:100%;margin:0 auto;opacity:.85}
 #mute{padding:4px;display:grid;place-items:center}
@@ -79,7 +80,6 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #fff4;backgrou
 #pback{font-size:20px;padding:4px 8px;border-radius:8px}
 #ptitle{font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #x{font-size:20px;padding:6px 10px;border-radius:8px}
-#sbox{flex:none;margin:0 0 8px;padding:10px 12px}
 #list{flex:1;overflow:auto;list-style:none;padding:0;-webkit-overflow-scrolling:touch}
 #list li{display:flex;align-items:center;gap:8px;border-bottom:1px solid #fff1}
 #list .row{flex:1;min-width:0;text-align:left;padding:11px 4px;font-size:15px}
@@ -153,13 +153,9 @@ body.amb #topbar{opacity:.45}
       <span id="vpct">0%</span>
     </div>
     <div id="tabs">
-      <button id="bdev">Devices</button>
-      <button id="bq">Queue</button>
       <button id="bpl">Playlists</button>
       <button id="blike">Liked</button>
-      <button id="brec">Recent</button>
       <button id="bdj">DJ</button>
-      <button id="bsrch">Search</button>
     </div>
   </div>
 </section>
@@ -170,7 +166,6 @@ body.amb #topbar{opacity:.45}
     <div id="pleft"><button id="pback" class="hide" aria-label="Back">←</button><span id="ptitle"></span></div>
     <button id="x" aria-label="Close">✕</button>
   </div>
-  <input id="sbox" class="hide" placeholder="Search tracks, albums, playlists..." autocomplete="off" spellcheck="false">
   <ul id="list"></ul>
   <button id="out">Disconnect Spotify</button>
 </aside>
@@ -197,7 +192,7 @@ let drag = null, vdrag = null, lastVol = 50;
 let hold = 0, refreshInFlight = null;
 let pollTimer = null, tickTimer = null, endTimer = null, clockTimer = null, idleWlTimer = null, toastTimer = null;
 let wl = null, idleCount = 0;
-let panelReq = 0, panelAbort = null, srchTimer = null;
+let panelReq = 0, panelAbort = null;
 const tintCanvas = document.createElement('canvas');
 tintCanvas.width = tintCanvas.height = 8;
 const tintCtx = tintCanvas.getContext('2d', { willReadFrequently: true });
@@ -465,7 +460,7 @@ $('art').onerror = e => { const a = e.target, u = a.src; if (a.crossOrigin) { a.
 async function cmd(path, m = 'POST') {
   try {
     const r = await api('/me/player/' + path, { method: m });
-    if (r.status === 404) { toast('No active device — pick one'); openPanel('dev'); return false; }
+    if (r.status === 404) { toast('No active device — start Spotify on a device first'); return false; }
     if (r.status === 403) { toast('Action unavailable (requires Spotify Premium)'); }
   } catch (e) {
     if (e === 'auth') signout();
@@ -477,7 +472,7 @@ async function cmd(path, m = 'POST') {
 }
 
 $('pp').onclick = () => {
-  if (!st) return openPanel('dev');
+  if (!st) { toast('Start playback in Spotify on a device first'); return; }
   const was = st.is_playing;
   st.progress_ms = now(); st.ts = Date.now(); st.is_playing = !was;
   render();
@@ -592,7 +587,7 @@ $('mute').onclick = () => {
   sendVol(next);
 };
 
-/* ---------- panels: devices, queue, playlists, recent, search ---------- */
+/* ---------- panels: playlists, liked, DJ ---------- */
 function closePanel() {
   $('panel').classList.remove('open');
   $('backdrop').classList.remove('open');
@@ -614,7 +609,7 @@ function addRow(ul, title, sub, on, fn, actLabel, actFn) {
     const ab = document.createElement('button');
     ab.className = 'act';
     ab.textContent = actLabel;
-    ab.setAttribute('aria-label', actLabel === '+' ? 'Add to queue' : 'Browse tracks');
+    ab.setAttribute('aria-label', 'Browse tracks');
     ab.onclick = actFn;
     li.append(ab);
   }
@@ -628,20 +623,10 @@ function addMsg(ul, text) {
   ul.append(li);
 }
 
-async function queueTrack(uri, name) {
-  try {
-    const r = await api('/me/player/queue?uri=' + encodeURIComponent(uri), { method: 'POST' });
-    if (r.status === 404) return openPanel('dev');
-    toast(r.ok ? 'Added to queue: ' + name : 'Could not add to queue');
-  } catch (e) {
-    if (e === 'auth') signout(); else toast('Network error');
-  }
-}
-
 async function playTarget(body) {
   try {
     const r = await api('/me/player/play', { method: 'PUT', body: JSON.stringify(body) });
-    if (r.status === 404) { toast('Pick a playback device'); return openPanel('dev'); }
+    if (r.status === 404) { toast('No active device — start Spotify on a device first'); return; }
     if (r.ok) { closePanel(); setTimeout(poll, 450); }
     else toast('Playback failed');
   } catch (e) {
@@ -668,40 +653,10 @@ async function loadPlaylistTracks(pl, reqId, sig) {
       if (!tr || !tr.uri) return;
       const art = tr.artists ? tr.artists.map(a => a.name).join(', ') : '';
       addRow(ul, tr.name, art, st && st.item && st.item.uri === tr.uri,
-        () => playTarget({ context_uri: pl.uri, offset: { position: idx } }),
-        '+', () => queueTrack(tr.uri, tr.name));
+        () => playTarget({ context_uri: pl.uri, offset: { position: idx } }));
     });
   } catch (e) {
     if (e.name !== 'AbortError' && reqId === panelReq) { ul.innerHTML = ''; addMsg(ul, 'Could not load tracks.'); }
-  }
-}
-
-async function runSearch(q, reqId, sig) {
-  const ul = $('list');
-  if (!q) { ul.innerHTML = ''; addMsg(ul, 'Type to search Spotify.'); return; }
-  ul.innerHTML = ''; addMsg(ul, 'Searching...');
-  try {
-    const r = await api('/search?type=track,album,playlist&limit=8&q=' + encodeURIComponent(q), { signal: sig });
-    if (reqId !== panelReq) return;
-    ul.innerHTML = '';
-    if (!r.ok) { addMsg(ul, 'Search failed.'); return; }
-    const j = await r.json();
-    (j.tracks && j.tracks.items || []).filter(Boolean).forEach(t => {
-      addRow(ul, t.name, 'Song • ' + (t.artists ? t.artists.map(a => a.name).join(', ') : ''),
-        st && st.item && st.item.uri === t.uri,
-        () => playTarget({ uris: [t.uri] }), '+', () => queueTrack(t.uri, t.name));
-    });
-    (j.albums && j.albums.items || []).filter(Boolean).forEach(al => {
-      addRow(ul, al.name, 'Album • ' + (al.artists ? al.artists.map(a => a.name).join(', ') : ''),
-        false, () => playTarget({ context_uri: al.uri }));
-    });
-    (j.playlists && j.playlists.items || []).filter(Boolean).forEach(pl => {
-      addRow(ul, pl.name, 'Playlist', false, () => playTarget({ context_uri: pl.uri }),
-        '›', () => loadPlaylistTracks(pl, reqId, sig));
-    });
-    if (!ul.children.length) addMsg(ul, 'No matches found.');
-  } catch (e) {
-    if (e.name !== 'AbortError' && reqId === panelReq) { ul.innerHTML = ''; addMsg(ul, 'Search failed.'); }
   }
 }
 
@@ -746,8 +701,7 @@ async function loadLikedPage(ul, path, uris, reqId, sig) {
     uris.push(t.uri);
     addRow(ul, t.name, t.artists ? t.artists.map(a => a.name).join(', ') : '',
       st && st.item && st.item.uri === t.uri,
-      () => playTarget({ uris: uris.slice(idx, idx + 50) }),
-      '+', () => queueTrack(t.uri, t.name));
+      () => playTarget({ uris: uris.slice(idx, idx + 50) }));
   });
   if (!uris.length) { addMsg(ul, 'No liked songs found.'); return; }
   if (j.next) {
@@ -775,35 +729,32 @@ async function openPanel(kind) {
   p.classList.add('open');
   $('backdrop').classList.add('open');
   $('pback').classList.add('hide');
-  $('ptitle').textContent = { dev: 'Devices', q: 'Up next', pl: 'Playlists', like: 'Liked Songs', rec: 'Recently played', dj: 'Spotify DJ', srch: 'Search' }[kind];
-  $('out').classList.toggle('hide', kind !== 'dev');
-  $('sbox').classList.toggle('hide', kind !== 'srch');
+  $('ptitle').textContent = { pl: 'Playlists', like: 'Liked Songs', dj: 'Spotify DJ' }[kind];
   const ul = $('list'); ul.innerHTML = '';
 
-  if (kind === 'srch') {
-    $('sbox').focus();
-    runSearch($('sbox').value.trim(), reqId, sig);
+  if (kind === 'dj') {
+    const isDj = !!(st && st.context && st.context.uri === DJ_URI);
+    addRow(ul, isDj ? 'Spotify AI DJ is active' : 'Try starting Spotify AI DJ',
+      isDj ? 'Tap to skip to the next DJ vibe or track' : 'Attempts remote launch on your active device',
+      isDj, async () => {
+        if (isDj) { await cmd('next'); closePanel(); return; }
+        try {
+          const pr = await api('/me/player/play', { method: 'PUT', body: JSON.stringify({ context_uri: DJ_URI }) });
+          if (pr.status === 404) { toast('No active device — start Spotify on a device first'); return; }
+          if (pr.ok || pr.status === 204) { closePanel(); setTimeout(poll, 600); }
+          else toast('Spotify API blocked launching AI DJ remotely — open it in the Spotify app');
+        } catch (e) {
+          if (e === 'auth') signout(); else toast('Network error');
+        }
+      });
+    addLinkRow(ul, 'Open DJ in Spotify app', 'Starts AI DJ directly if remote launch is blocked', 'https://open.spotify.com/playlist/37i9dQZF1EYkqdzj48dyYq');
+    addMsg(ul, 'Note: Spotify’s public Web API does not expose AI DJ’s playlist or voice segments.');
     return;
   }
 
   addMsg(ul, 'Loading...');
   try {
-    if (kind === 'dev') {
-      const r = await api('/me/player/devices', { signal: sig });
-      if (reqId !== panelReq) return;
-      const j = await r.json();
-      ul.innerHTML = '';
-      (j.devices || []).forEach(d => addRow(ul, d.name, d.type + (d.is_active ? ' (playing here)' : ''), d.is_active, async () => {
-        try {
-          const sr = await api('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [d.id], play: true }) });
-          if (sr.ok || sr.status === 204) { closePanel(); setTimeout(poll, 600); }
-          else toast('Could not switch device');
-        } catch (e) {
-          if (e === 'auth') signout(); else toast('Network error');
-        }
-      }));
-      if (!(j.devices || []).length) addMsg(ul, 'No devices found. Open Spotify on a phone, speaker or computer first.');
-    } else if (kind === 'pl') {
+    if (kind === 'pl') {
       let path = '/me/playlists?limit=50', n = 0, first = true;
       while (path && n++ < 4) {
         const r = await api(path, { signal: sig });
@@ -823,59 +774,6 @@ async function openPanel(kind) {
       if (!ul.children.length) addMsg(ul, 'No playlists found.');
     } else if (kind === 'like') {
       await loadLikedPage(ul, '/me/tracks?limit=50', [], reqId, sig);
-    } else if (kind === 'rec') {
-      const r = await api('/me/player/recently-played?limit=30', { signal: sig });
-      if (reqId !== panelReq) return;
-      const j = await r.json();
-      ul.innerHTML = '';
-      const seen = new Set();
-      (j.items || []).forEach(entry => {
-        const t = entry && entry.track;
-        if (!t || !t.uri || seen.has(t.uri)) return;
-        seen.add(t.uri);
-        addRow(ul, t.name, t.artists ? t.artists.map(a => a.name).join(', ') : '',
-          st && st.item && st.item.uri === t.uri,
-          () => playTarget({ uris: [t.uri] }), '+', () => queueTrack(t.uri, t.name));
-      });
-      if (!ul.children.length) addMsg(ul, 'No recent tracks.');
-    } else if (kind === 'dj') {
-      const isDj = !!(st && st.context && st.context.uri === DJ_URI);
-      const qr = await api('/me/player/queue', { signal: sig });
-      if (reqId !== panelReq) return;
-      const qj = qr.ok ? await qr.json() : {};
-      ul.innerHTML = '';
-      addRow(ul, isDj ? 'Spotify AI DJ is active' : 'Try starting Spotify AI DJ',
-        isDj ? 'Tap to skip to the next DJ vibe or track' : 'Attempts remote launch on your active device',
-        isDj, async () => {
-          if (isDj) { await cmd('next'); closePanel(); return; }
-          try {
-            const pr = await api('/me/player/play', { method: 'PUT', body: JSON.stringify({ context_uri: DJ_URI }) });
-            if (pr.status === 404) { toast('Pick a playback device first'); return openPanel('dev'); }
-            if (pr.ok || pr.status === 204) { closePanel(); setTimeout(poll, 600); }
-            else toast('Spotify API blocked launching AI DJ remotely — open it in the Spotify app');
-          } catch (e) {
-            if (e === 'auth') signout(); else toast('Network error');
-          }
-        });
-      addLinkRow(ul, 'Open DJ in Spotify app', 'Starts AI DJ directly if remote launch is blocked', 'https://open.spotify.com/playlist/37i9dQZF1EYkqdzj48dyYq');
-      addMsg(ul, 'Note: Spotify’s public Web API does not expose AI DJ’s playlist or voice segments—only the active track and upcoming queue.');
-      if ((qj.queue || []).length) {
-        addMsg(ul, 'Up next in queue:');
-        (qj.queue || []).slice(0, 15).forEach(t => {
-          addRow(ul, t.name, t.artists ? t.artists.map(a => a.name).join(', ') : '',
-            false, t.uri ? () => playTarget({ uris: [t.uri] }) : null);
-        });
-      }
-    } else {
-      const r = await api('/me/player/queue', { signal: sig });
-      if (reqId !== panelReq) return;
-      const j = await r.json();
-      ul.innerHTML = '';
-      (j.queue || []).slice(0, 25).forEach(t => {
-        addRow(ul, t.name, t.artists ? t.artists.map(a => a.name).join(', ') : '',
-          false, t.uri ? () => playTarget({ uris: [t.uri] }) : null);
-      });
-      if (!(j.queue || []).length) addMsg(ul, 'The queue is empty.');
     }
   } catch (e) {
     if (e.name !== 'AbortError' && reqId === panelReq) {
@@ -885,25 +783,10 @@ async function openPanel(kind) {
   }
 }
 
-$('bdev').onclick = () => openPanel('dev');
-$('bq').onclick = () => openPanel('q');
 $('bpl').onclick = () => openPanel('pl');
 $('blike').onclick = () => openPanel('like');
-$('brec').onclick = () => openPanel('rec');
 $('bdj').onclick = () => openPanel('dj');
-$('bsrch').onclick = () => openPanel('srch');
 $('pback').onclick = () => { $('panel').dataset.k = ''; openPanel('pl'); };
-$('sbox').oninput = e => {
-  clearTimeout(srchTimer);
-  const q = e.target.value.trim();
-  srchTimer = setTimeout(() => {
-    if ($('panel').classList.contains('open') && $('panel').dataset.k === 'srch') {
-      if (panelAbort) panelAbort.abort();
-      panelAbort = new AbortController();
-      runSearch(q, ++panelReq, panelAbort.signal);
-    }
-  }, 380);
-};
 
 /* ---------- ambient OLED mode + gestures + keyboard ---------- */
 function toggleAmbient(force) {
