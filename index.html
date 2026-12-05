@@ -266,9 +266,9 @@ body.amb #clock{font-weight:200}
       <span id="vpct">0%</span>
     </div>
     <div id="tabs">
-      <button id="bpl">Playlists</button>
-      <button id="blike">Liked</button>
       <button id="bdj">DJ</button>
+      <button id="blike">Liked</button>
+      <button id="bpl">Playlists</button>
     </div>
   </div>
 </section>
@@ -1080,7 +1080,29 @@ async function openPanel(kind) {
 
 $('bpl').onclick = () => openPanel('pl');
 $('blike').onclick = () => openPanel('like');
-$('bdj').onclick = () => openPanel('dj');
+const DJ_APP = 'spotify:playlist:37i9dQZF1EYkqdzj48dyYq';
+const DJ_WEB = 'https://open.spotify.com/playlist/37i9dQZF1EYkqdzj48dyYq';
+function openDjInSpotify() {
+  // Fallback: hand the DJ over to the Spotify app, with a tappable link in case the app doesn't open by itself
+  toast('Couldn’t start the DJ from here. Opening Spotify…', 'Open Spotify', DJ_WEB);
+  const a = document.createElement('a');
+  a.href = DJ_APP; a.rel = 'noopener';
+  document.body.append(a); a.click(); a.remove();
+}
+async function startDj() {
+  if (st && st.context && st.context.uri === DJ_URI) { toast('The DJ is already playing'); return; }
+  const body = { context_uri: DJ_URI };
+  try {
+    let r = await api('/me/player/play', { method: 'PUT', body: JSON.stringify(body) });
+    if (r.status === 404) r = await resumeOnDevice(body);
+    if (r && (r.ok || r.status === 204)) { setTimeout(poll, 600); return; }
+    if (r && r.status === 429) { toast('Spotify is busy, try again in a moment'); return; }
+    openDjInSpotify();
+  } catch (e) {
+    if (e === 'auth') signout(); else toast('Network error');
+  }
+}
+$('bdj').onclick = startDj;
 $('pback').onclick = () => { $('panel').dataset.k = ''; openPanel('pl'); };
 
 /* ---------- ambient OLED mode + gestures + keyboard ---------- */
