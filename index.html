@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; manifest-src 'self'; connect-src https://accounts.spotify.com https://api.spotify.com; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; manifest-src 'self'; connect-src https://accounts.spotify.com https://api.spotify.com https://api.open-meteo.com; base-uri 'none'; form-action 'none';">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -204,6 +204,28 @@ body.amb #clock{font-weight:200}
 :root{--box:min(73vh,36vw)}
 #topbar{min-height:clamp(42px,11vh,54px)}
 #player #info{min-height:var(--box);justify-content:space-between}
+
+/* ===== Weather page (swipe the calendar) ===== */
+#idle-cal{position:relative}
+#wx{display:none;flex:1;min-height:0;flex-direction:column;justify-content:space-between;padding:6cqw 7cqw 8cqw}
+#idle-cal.wxon #wx{display:flex}
+#idle-cal.wxon #cal-head,#idle-cal.wxon #cal-grid{display:none}
+#wx-loc{font-size:5.4cqw;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5ac8fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wx-now{display:flex;align-items:center;justify-content:space-between}
+#wx-temp{font-size:24cqw;font-weight:200;line-height:1;letter-spacing:-.03em}
+#wx-icon{font-size:19cqw;line-height:1}
+#wx-cond{font-size:5cqw;line-height:1.3;opacity:.9}
+#wx-cond small{display:block;font-size:4.4cqw;opacity:.6;font-variant-numeric:tabular-nums}
+#wx-row{display:grid;grid-template-columns:repeat(5,1fr);gap:1cqw;text-align:center}
+#wx-row div{display:flex;flex-direction:column;align-items:center;gap:.8cqw;font-size:4.6cqw;font-variant-numeric:tabular-nums}
+#wx-row div span:first-child{font-size:3.6cqw;opacity:.55;white-space:nowrap}
+#wx-row div span:nth-child(2){font-size:7.5cqw;line-height:1.1}
+#cal-dots{position:absolute;left:0;right:0;bottom:3cqw;display:flex;justify-content:center;gap:1.8cqw}
+#cal-dots i{width:1.9cqw;height:1.9cqw;border-radius:50%;background:#fff;opacity:.25;transition:opacity .2s}
+#cal-dots i.on{opacity:.9}
+@keyframes pagein{from{opacity:0;transform:translateX(4cqw)}to{opacity:1;transform:none}}
+#idle-cal.wxon #wx,#idle-cal:not(.wxon) #cal-head,#idle-cal:not(.wxon) #cal-grid{animation:pagein .25s ease}
+@media (prefers-reduced-motion:reduce){#idle-cal #wx,#idle-cal #cal-head,#idle-cal #cal-grid{animation:none!important}}
 </style>
 </head>
 <body>
@@ -245,6 +267,13 @@ body.amb #clock{font-weight:200}
       <div id="idle-cal" aria-label="Calendar">
         <div id="cal-head"></div>
         <div id="cal-grid"></div>
+        <div id="wx" aria-label="Weather">
+          <div id="wx-loc"></div>
+          <div id="wx-now"><span id="wx-temp"></span><span id="wx-icon"></span></div>
+          <div id="wx-cond"></div>
+          <div id="wx-row"></div>
+        </div>
+        <div id="cal-dots" aria-hidden="true"><i class="on"></i><i></i></div>
       </div>
     </div>
     <div id="prog">
@@ -328,7 +357,7 @@ function toast(msg, actLabel, actHref) {
   toastTimer = setTimeout(() => el.classList.remove('on'), actLabel ? 6500 : 2400);
 }
 
-let resumingFromSpotify = false;
+let resumingFromSpotify = false, lastQuotaToast = 0;
 function noDevice(body) {
   if (resumingFromSpotify) {
     // Already came back from Spotify once: don't bounce between the apps again
@@ -393,7 +422,16 @@ async function api(p, o = {}, retried = false) {
     await ensureFreshToken(true);
     return api(p, o, true);
   }
-  if (r.status === 429) hold = Date.now() + (Number(r.headers.get('Retry-After')) || 5) * 1000;
+  if (r.status === 429) {
+    let wait = Number(r.headers.get('Retry-After')) || 0, quota = false;
+    try { const j = await r.clone().json(); quota = !!(j && j.error && j.error.reason === 'QUOTA_EXCEEDED'); } catch (e) {}
+    if (quota) wait = Math.max(wait, 300);
+    hold = Date.now() + (wait || 10) * 1000;
+    if (quota && Date.now() > lastQuotaToast + 60000) {
+      lastQuotaToast = Date.now();
+      toast('Spotify’s usage limit was reached. Pausing for a few minutes.');
+    }
+  }
   return r;
 }
 
@@ -463,6 +501,7 @@ function tickClock() {
   $('clock').textContent = t;
   $('idle-time').textContent = t;
   renderCalendar(d);
+  if (wxOn && document.body.classList.contains('idle')) loadWeather(false);
   clearTimeout(clockTimer);
   if (!document.hidden) clockTimer = setTimeout(tickClock, (60 - d.getSeconds()) * 1000 - d.getMilliseconds() + 50);
 }
@@ -638,8 +677,8 @@ function render() {
     const calb = cur && (cur.album || cur.show);
     const cdj = !!(st && st.context && st.context.uri === DJ_URI);
     $('title-in').textContent = cur ? cur.name : 'Nothing playing';
-    $('artist').textContent = cur ? (cur.artists ? cur.artists.map(x => x.name).join(', ') : (cur.show ? cur.show.publisher : '')) : 'Start playback in Spotify or pick a device.';
-    $('album').textContent = cdj ? ('Spotify AI DJ' + (calb ? ' • ' + calb.name : '')) : (calb ? calb.name : '');
+    $('artist').textContent = cur ? (cur.artists ? cur.artists.map(x => x.name).join(', ') : (cur.show ? (cur.show.publisher || cur.show.name) : '')) : 'Start playback in Spotify or pick a device.';
+    $('album').textContent = cdj ? ('Spotify AI DJ' + (calb ? ' • ' + calb.name : '')) : (calb && !(cur && cur.show && !cur.show.publisher) ? calb.name : '');
     updateTitleScroll();
   };
 
@@ -749,8 +788,30 @@ async function resumeOnDevice(body) {
   return r && r.status === 429 ? r : null;
 }
 
+// What to send to Spotify to pick up exactly where the app last left off
+function lastPlayBody() {
+  const lp = loadLastPlay();
+  if (!lp || !lp.item || !lp.item.uri || lp.item.is_local) return null;
+  const pos = Math.max(0, Math.round(lp.progress_ms || 0)), ctx = lp.context_uri || '';
+  if (ctx === DJ_URI) return { context_uri: ctx };
+  if (/^spotify:(playlist|album):/.test(ctx)) return { context_uri: ctx, offset: { uri: lp.item.uri }, position_ms: pos };
+  return { uris: [lp.item.uri], position_ms: pos };
+}
+
 async function cmd(path, m = 'POST') {
   try {
+    if (path === 'play' && (!st || st._cached)) {
+      // No live Spotify session: send the last playlist/song straight to Spotify instead of a plain resume
+      const body = lastPlayBody();
+      if (body) {
+        const lp = loadLastPlay();
+        toast('Resuming ' + (lp.item.name || 'your last song'));
+        const rr = await resumeOnDevice(body);
+        if (rr && (rr.ok || rr.status === 204)) { setTimeout(poll, 350); return true; }
+        if (rr && rr.status === 429) { toast('Spotify is busy, try again in a moment'); return false; }
+        noDevice(body); return false;
+      }
+    }
     let r = await api('/me/player/' + path, { method: m });
     if (r.status === 404 && path === 'play') {
       const rr = await resumeOnDevice(null);
@@ -943,10 +1004,9 @@ async function loadPlaylistTracks(pl, reqId, sig) {
   addMsg(ul, 'Loading tracks...');
   try {
     let r = await api(`/playlists/${encodeURIComponent(pl.id)}/items?limit=50`, { signal: sig });
-    if (r.status === 404) r = await api(`/playlists/${encodeURIComponent(pl.id)}/tracks?limit=50`, { signal: sig });
     if (reqId !== panelReq) return;
     ul.innerHTML = '';
-    if (!r.ok) { addMsg(ul, 'Cannot open this playlist in Spotify Web API.'); return; }
+    if (!r.ok) { addMsg(ul, 'Spotify only shares the songs of playlists you own or collaborate on. You can still play this one from the list.'); return; }
     const j = await r.json();
     const rows = (j.items || []).filter(Boolean);
     if (!rows.length) { addMsg(ul, 'This playlist is empty.'); return; }
@@ -1203,6 +1263,95 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'a' || e.key === 'A') toggleAmbient();
   else if (e.key === 'c' || e.key === 'C') toggleMode();
 });
+
+
+/* ---------- weather page (Open-Meteo, no key; swipe the calendar) ---------- */
+const WX_DEFAULT = { lat: -37.81, lon: 144.96 }; // Melbourne: used when location sharing is declined
+const wxIcon = (c, day) => (c <= 1 && !day) ? '🌙' : c === 0 ? '☀️' : c === 1 ? '🌤️' : c === 2 ? '⛅' : c === 3 ? '☁️' : c <= 48 ? '🌫️' : c <= 57 ? '🌦️' : c <= 67 ? '🌧️' : c <= 77 ? '❄️' : c <= 82 ? '🌧️' : c <= 86 ? '🌨️' : '⛈️';
+const wxText = c => c === 0 ? 'Clear' : c === 1 ? 'Mostly clear' : c === 2 ? 'Partly cloudy' : c === 3 ? 'Overcast' : c <= 48 ? 'Fog' : c <= 57 ? 'Drizzle' : c <= 67 ? 'Rain' : c <= 77 ? 'Snow' : c <= 82 ? 'Showers' : c <= 86 ? 'Snow showers' : 'Thunderstorm';
+const readJson = k => { try { return JSON.parse(L[k]); } catch (e) { return null; } };
+let wxOn = false, wxBusy = false;
+
+function wxLocate() {
+  return new Promise(res => {
+    const c = readJson('wxLoc');
+    if (c && Date.now() - c.t < 6 * 3600e3) return res(c);
+    if (!navigator.geolocation) return res(c || WX_DEFAULT);
+    navigator.geolocation.getCurrentPosition(
+      p => { const n = { lat: p.coords.latitude, lon: p.coords.longitude, t: Date.now() }; L.wxLoc = JSON.stringify(n); res(n); },
+      () => res(c || WX_DEFAULT),
+      { timeout: 8000, maximumAge: 3600000 });
+  });
+}
+
+function drawWeather(d) {
+  const deg = v => Math.round(v) + '°';
+  $('wx-loc').textContent = (d.tz || '').split('/').pop().replace(/_/g, ' ') || 'Weather';
+  $('wx-temp').textContent = deg(d.cur.temperature_2m);
+  $('wx-icon').textContent = wxIcon(d.cur.weather_code, d.cur.is_day);
+  const c = $('wx-cond');
+  c.textContent = wxText(d.cur.weather_code);
+  const sm = document.createElement('small');
+  sm.textContent = 'H ' + deg(d.daily.temperature_2m_max[0]) + '   L ' + deg(d.daily.temperature_2m_min[0]);
+  c.append(sm);
+  const row = $('wx-row'); row.innerHTML = '';
+  let i0 = d.hourly.time.findIndex(t => t > d.cur.time);
+  if (i0 < 0) i0 = 0;
+  for (let k = 0; k < 5; k++) {
+    const i = i0 + k;
+    if (i >= d.hourly.time.length) break;
+    const cell = document.createElement('div');
+    const lab = document.createElement('span'), ic = document.createElement('span'), tp = document.createElement('span');
+    lab.textContent = new Date(2000, 0, 1, +d.hourly.time[i].slice(11, 13)).toLocaleTimeString([], { hour: 'numeric' });
+    ic.textContent = wxIcon(d.hourly.weather_code[i], d.hourly.is_day[i]);
+    tp.textContent = deg(d.hourly.temperature_2m[i]);
+    cell.append(lab, ic, tp);
+    row.append(cell);
+  }
+}
+
+async function loadWeather(force) {
+  if (wxBusy) return;
+  const cached = readJson('wxData');
+  if (cached) { try { drawWeather(cached); } catch (e) {} }
+  if (cached && !force && Date.now() - cached.t < 15 * 60000) return;
+  if (!cached) $('wx-cond').textContent = 'Loading weather…';
+  wxBusy = true;
+  try {
+    const loc = await wxLocate();
+    const f = /^en-US/i.test(navigator.language || '');
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat.toFixed(2) + '&longitude=' + loc.lon.toFixed(2) +
+      '&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&forecast_days=2&timezone=auto' +
+      (f ? '&temperature_unit=fahrenheit' : ''));
+    if (!r.ok) throw 0;
+    const j = await r.json();
+    const d = { t: Date.now(), tz: j.timezone, cur: j.current, hourly: j.hourly, daily: j.daily };
+    L.wxData = JSON.stringify(d);
+    drawWeather(d);
+  } catch (e) {
+    if (!cached) $('wx-cond').textContent = 'Weather unavailable. Swipe to try again.';
+  }
+  wxBusy = false;
+}
+
+function setWx(on) {
+  wxOn = on;
+  $('idle-cal').classList.toggle('wxon', on);
+  const dots = $('cal-dots').children;
+  dots[0].classList.toggle('on', !on); dots[1].classList.toggle('on', on);
+  if (on) loadWeather(false);
+}
+
+(() => {
+  const c = $('idle-cal'); let x0 = null, y0 = 0;
+  c.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; }, { passive: true });
+  c.addEventListener('pointerup', e => {
+    if (x0 == null) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { swipedAt = Date.now(); setWx(dx < 0); }
+  }, { passive: true });
+  c.addEventListener('pointercancel', () => { x0 = null; }, { passive: true });
+})();
 
 /* ---------- start ---------- */
 function start() {
