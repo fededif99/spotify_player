@@ -1,14 +1,20 @@
-# Landscape Player
+# Dock
 
-A minimal, zero-dependency, low-power landscape Spotify controller and now-playing display designed for phones, tablets, and desk/car docks.
+A minimal, zero-dependency, low-power StandBy-style landscape Spotify controller, clock, and weather display designed for phones, tablets, and desk/monitor docks.
 
 ## Features
 
 - **Zero-backend Spotify auth**: Uses OAuth 2.0 PKCE with CSRF `state` verification—only your Spotify App **Client ID** is needed (no Client Secret, no server).
-- **Glanceable landscape UI**: Dynamic radial background tinted from album art, progress scrubbing, shuffle/repeat toggles, library heart/save, and device volume/mute when supported.
+- **StandBy-style landscape UI**: Colored glow behind the artwork, glass widget card, cross-fade on track change, auto-scrolling for long titles, touch-grow seek/volume bars, arm's-length controls, shuffle/repeat toggles, library heart/save, and device volume/mute when supported.
+- **Clock, Calendar & Weather mode**:
+  - Automatically shown when nothing is playing, or toggled anytime via the top-right button, `C` key, or a vertical swipe.
+  - Displays a large clock on the left and a StandBy-style **Calendar / Weather carousel** on the right (swipe left or right on the card to cycle between the month calendar and local suburb weather).
+- **Smart pause & session recovery**: Remembers your paused state and last track/context in `localStorage` to resume playback even after Spotify's Connect session times out, with a one-tap **Open Spotify** button if no device is active.
 - **Gestures & shortcuts**:
   - **Tap artwork** to play/pause; **swipe left/right** on artwork to skip tracks.
-  - **Keyboard**: `Space` (play/pause), `←`/`→` (seek ±10s), `Shift+←`/`→` (previous/next), `M` (mute), `A` (Ambient OLED mode), `Esc` (close panel).
+  - **Swipe up/down** anywhere on the player/clock to switch between Player and Clock modes.
+  - **Swipe left/right** on the calendar card to switch between Calendar and Weather.
+  - **Keyboard**: `Space` (play/pause), `←`/`→` (seek ±10s), `Shift+←`/`→` (previous/next), `M` (mute), `A` (Ambient night mode), `C` (Clock/Player view), `Esc` (close panel).
 - **Podcast support**: Reveals `-15s` / `+15s` seek buttons when playing episodes.
 - **Playlists, Liked Songs & Spotify DJ**:
   - Browse playlists and drill into their tracks.
@@ -17,7 +23,7 @@ A minimal, zero-dependency, low-power landscape Spotify controller and now-playi
 - **Power & OLED efficiency**:
   - Adaptive polling (`3s` while playing, `10s–30s` when paused/idle, `0` timers when the tab is hidden).
   - Battery-aware Wake Lock (acquired only while visible and playing; released after 45s of pause/idle).
-  - **Ambient OLED mode** (`A` or moon icon): Pure `#000` background, dimmed artwork, and minimal controls (`Prev` / `Play` / `Next` + clock). Automatically activates after 2 minutes of inactivity.
+  - **Ambient OLED night mode** (`A` or moon icon): Red-on-black StandBy night filter with subtle burn-in protection drift and minimal controls. Automatically activates after 2 minutes of inactivity while playing.
 - **PWA ready**: Includes [manifest.json](manifest.json) and [apple-touch-icon.png](apple-touch-icon.png) for full-screen Home Screen installation on iOS and Android.
 
 ## Setup
@@ -36,8 +42,13 @@ A minimal, zero-dependency, low-power landscape Spotify controller and now-playi
 
 ## Security & Privacy
 
-- Protected by a strict `Content-Security-Policy` meta tag restricting network connections to `accounts.spotify.com` and `api.spotify.com`.
-- Access/refresh tokens and your Client ID are stored only in your browser's `localStorage` and never sent anywhere else.
+- Protected by a strict `Content-Security-Policy` meta tag restricting network connections to `accounts.spotify.com`, `api.spotify.com`, `api.open-meteo.com`, and `api.bigdatacloud.net`.
+- Access/refresh tokens, Client ID, and cached playback/weather state are stored only in your browser's `localStorage` and never sent to any third-party backend.
+
+## Credits
+
+- Weather data by [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+- Suburb reverse-geocoding by [BigDataCloud](https://www.bigdatacloud.com/).
 
 ## Files
 
