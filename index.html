@@ -40,7 +40,7 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #fff4;backgrou
 #info{min-width:0;display:flex;flex-direction:column;gap:1.8vh}
 #meta-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 #meta-text{min-width:0}
-#title{font-size:clamp(20px,5.4vh,42px);font-weight:700;line-height:1.14;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#title{font-size:clamp(20px,5.4vh,42px);font-weight:700;line-height:1.14;overflow:hidden}
 #artist{font-size:clamp(15px,3.6vh,24px);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 #album{font-size:clamp(12px,2.6vh,17px);opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 #like{flex:none;padding:8px;border-radius:50%;opacity:.75;transition:transform .15s,opacity .15s}
@@ -440,26 +440,19 @@ function signout() {
   location.reload();
 }
 
-/* ---------- wake lock (auto-released when idle/paused to save battery) ---------- */
+/* ---------- wake lock (active whenever docked and visible) ---------- */
 async function updateWakeLock() {
-  const want = !document.hidden && document.body.classList.contains('live') && st && st.is_playing;
+  const want = !document.hidden && document.body.classList.contains('live');
   if (want) {
-    clearTimeout(idleWlTimer);
-    idleWlTimer = null;
     if (!wl && navigator.wakeLock) {
       try {
         wl = await navigator.wakeLock.request('screen');
         wl.onrelease = () => { wl = null; };
       } catch (e) {}
     }
-  } else if (wl && !idleWlTimer) {
-    idleWlTimer = setTimeout(() => {
-      idleWlTimer = null;
-      if (wl && (!st || !st.is_playing || document.hidden)) {
-        wl.release().catch(() => {});
-        wl = null;
-      }
-    }, document.hidden ? 0 : 45000);
+  } else if (wl) {
+    wl.release().catch(() => {});
+    wl = null;
   }
 }
 
@@ -950,7 +943,6 @@ function closePanel() {
   $('panel').classList.remove('open');
   $('backdrop').classList.remove('open');
   if (panelAbort) { panelAbort.abort(); panelAbort = null; }
-  resetAmbIdle();
 }
 
 function addRow(ul, title, sub, on, fn, actLabel, actFn) {
@@ -1176,21 +1168,10 @@ $('bdj').onclick = startDj;
 $('pback').onclick = () => { $('panel').dataset.k = ''; openPanel('pl'); };
 
 /* ---------- ambient OLED mode + gestures + keyboard ---------- */
-let ambIdleTimer = null;
-function resetAmbIdle() {
-  clearTimeout(ambIdleTimer);
-  if (!document.body.classList.contains('live') || document.hidden || $('panel').classList.contains('open')) return;
-  ambIdleTimer = setTimeout(() => {
-    if (!document.body.classList.contains('amb') && !$('panel').classList.contains('open') && !document.hidden) {
-      toggleAmbient(true);
-    }
-  }, 120000);
-}
 function toggleAmbient(force) {
   const next = force != null ? force : !document.body.classList.contains('amb');
   document.body.classList.toggle('amb', next);
   if (next) closePanel();
-  else resetAmbIdle();
   schedulePoll();
 }
 let swipedAt = 0;
@@ -1366,18 +1347,16 @@ function setWx(on) {
 function start() {
   document.body.classList.add('live');
   $('setup').classList.add('hide'); $('player').classList.remove('hide');
-  tickClock(); render(); poll(); resetAmbIdle();
-  document.addEventListener('pointerdown', resetAmbIdle, { passive: true });
-  document.addEventListener('keydown', resetAmbIdle, { passive: true });
+  tickClock(); render(); poll();
   window.addEventListener('resize', updateTitleScroll);
   window.addEventListener('offline', () => $('offdot').classList.remove('hide'));
   window.addEventListener('online', () => { $('offdot').classList.add('hide'); poll(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      clearTimeout(pollTimer); clearTimeout(tickTimer); clearTimeout(endTimer); clearTimeout(clockTimer); clearTimeout(ambIdleTimer);
+      clearTimeout(pollTimer); clearTimeout(tickTimer); clearTimeout(endTimer); clearTimeout(clockTimer);
       updateWakeLock();
     } else {
-      tickClock(); poll(); updateWakeLock(); resetAmbIdle();
+      tickClock(); poll(); updateWakeLock();
       const t = L.resumeAt ? Date.now() - Number(L.resumeAt) : -1;
       if (t > 1500 && t < 180000) {
         let b = null; try { b = L.resumeBody ? JSON.parse(L.resumeBody) : null; } catch (e) {}
