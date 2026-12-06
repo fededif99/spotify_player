@@ -1207,9 +1207,6 @@ function toggleMode(force) {
   render();
 }
 $('bamb').onclick = e => { e.stopPropagation(); toggleAmbient(); };
-$('player').onclick = e => {
-  if (document.body.classList.contains('amb') && Date.now() - swipedAt > 300 && !e.target.closest('button, #bar, #art')) toggleAmbient(false);
-};
 (() => {
   const p = $('player'); let y0 = null, x0 = 0;
   p.addEventListener('pointerdown', e => {
