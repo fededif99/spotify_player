@@ -663,15 +663,15 @@ function render() {
   const alb = it && (it.album || it.show);
   const isEp = !!(st && (st.currently_playing_type === 'episode' || (it && it.type === 'episode')));
   const isDj = !!(st && st.context && st.context.uri === DJ_URI);
-  const showClock = modeOverride === 'clock' || (modeOverride !== 'player' && !it);
+  const showClock = modeOverride === 'clock' || (modeOverride !== 'player' && !it && !(st && st.is_playing));
   document.body.classList.toggle('idle', showClock);
 
   const applyMeta = () => {
     const cur = st && st.item;
     const calb = cur && (cur.album || cur.show);
     const cdj = !!(st && st.context && st.context.uri === DJ_URI);
-    $('title-in').textContent = cur ? cur.name : 'Nothing playing';
-    $('artist').textContent = cur ? (cur.artists ? cur.artists.map(x => x.name).join(', ') : (cur.show ? (cur.show.publisher || cur.show.name) : '')) : 'Start playback in Spotify or pick a device.';
+    $('title-in').textContent = cur ? cur.name : (st && st.is_playing ? (cdj ? 'Spotify AI DJ' : 'Playing…') : 'Nothing playing');
+    $('artist').textContent = cur ? (cur.artists ? cur.artists.map(x => x.name).join(', ') : (cur.show ? (cur.show.publisher || cur.show.name) : '')) : (st && st.is_playing ? 'Introducing next tracks…' : 'Start playback in Spotify or pick a device.');
     $('album').textContent = cdj ? ('Spotify AI DJ' + (calb ? ' • ' + calb.name : '')) : (calb && !(cur && cur.show && !cur.show.publisher) ? calb.name : '');
     updateTitleScroll();
   };
