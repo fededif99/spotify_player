@@ -1493,7 +1493,7 @@ function openWorldClockEditor() {
     'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'America/Toronto', 'America/Sao_Paulo',
     'Asia/Tokyo', 'Asia/Seoul', 'Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Singapore', 'Asia/Dubai', 'Asia/Kolkata',
     'Australia/Melbourne', 'Australia/Sydney', 'Australia/Perth', 'Pacific/Auckland', 'UTC'
-  ]).map(tz => ({ tz, name: tz.split('/').pop().replace(/_/g, ' ') }));
+  ]).map(tz => ({ tz, name: tz.split('/').pop().replace(/_/g, ' ') })).sort((a, b) => a.name.localeCompare(b.name));
 
   const draw = (q = '') => {
     ul.innerHTML = '';
@@ -1537,8 +1537,7 @@ function openWorldClockEditor() {
     }
 
     const matches = (term ? allTz.filter(x => x.name.toLowerCase().includes(term) || x.tz.toLowerCase().includes(term)) : allTz)
-      .filter(x => !cur.some(c => c.tz === x.tz))
-      .slice(0, 40);
+      .filter(x => !cur.some(c => c.tz === x.tz));
     if (!matches.length) addMsg(ul, 'No matching timezones.');
     matches.forEach(item => {
       addRow(ul, item.name, item.tz + ' • ' + fmtTz(item.tz) + ' (' + tzDiff(nowD, item.tz) + ')', false, () => {
