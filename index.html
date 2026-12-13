@@ -212,20 +212,29 @@ body.amb #clock{font-weight:200}
 #idle-cal[data-page="1"] #cal-head,#idle-cal[data-page="1"] #cal-grid{display:none}
 #idle-cal[data-page="2"] #wc{display:flex}
 #idle-cal[data-page="2"] #cal-head,#idle-cal[data-page="2"] #cal-grid{display:none}
-#wc{display:none;flex:1;min-height:0;flex-direction:column;justify-content:space-between;padding:6cqw 7cqw 8cqw}
+#wc{display:none;flex:1;min-height:0;flex-direction:column;justify-content:flex-start;gap:4.5cqw;padding:6cqw 7cqw 8cqw}
 #wc-head{display:flex;justify-content:space-between;align-items:center;font-size:5.4cqw;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ff9f0a}
 #wc-edit{font-size:4cqw;font-weight:600;text-transform:none;letter-spacing:0;color:#ffffffb3;background:#ffffff14;padding:1.2cqw 3cqw;border-radius:999px}
 #wc-edit:active{background:#ffffff24}
 #panel[data-k="wc"] #out{display:none}
 #wc-q{margin:0 0 10px;padding:10px 12px;font-size:15px;border-radius:12px;border:1px solid #ffffff1a;background:#ffffff0f}
 #wc-list{display:flex;flex-direction:column;gap:3.2cqw}
-.wc-row{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #ffffff12;padding-bottom:2.2cqw}
+.wc-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff12;padding-bottom:2.4cqw}
 .wc-row:last-child{border-bottom:0;padding-bottom:0}
 .wc-city{font-size:5.4cqw;font-weight:600}
-.wc-sub{font-size:3.8cqw;opacity:.55;margin-top:.4cqw}
+.wc-sub{font-size:3.8cqw;opacity:.55;margin-top:.5cqw;font-variant-numeric:tabular-nums}
 .wc-time{font-size:7.6cqw;font-weight:300;font-variant-numeric:tabular-nums}
+#wc-list[data-n="1"]{gap:0;margin-top:2cqw}
+#wc-list[data-n="1"] .wc-city{font-size:8cqw}
+#wc-list[data-n="1"] .wc-sub{font-size:4.8cqw;margin-top:1.2cqw}
+#wc-list[data-n="1"] .wc-time{font-size:13cqw}
+#wc-list[data-n="2"]{gap:5.5cqw;margin-top:1.5cqw}
+#wc-list[data-n="2"] .wc-row{padding-bottom:4.5cqw}
+#wc-list[data-n="2"] .wc-city{font-size:6.4cqw}
+#wc-list[data-n="2"] .wc-sub{font-size:4.2cqw}
+#wc-list[data-n="2"] .wc-time{font-size:9.5cqw}
 #idle-time{cursor:pointer;transition:color .25s ease}
-#live-pill{display:none;align-items:center;gap:10px;margin-top:2vh;padding:7px 14px 7px 8px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff18;max-width:min(320px,42vw);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#live-pill{display:none;align-items:center;gap:10px;margin-top:clamp(18px,4.8vh,36px);padding:7px 14px 7px 8px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff18;max-width:min(320px,42vw);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 body.idle.has-track #live-pill{display:flex}
 #live-pill img{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none}
 #live-pill span{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -530,12 +539,34 @@ const DEFAULT_ZONES = [
 ];
 function getZones() {
   const z = readJson('wcZones');
-  return Array.isArray(z) && z.length ? z : DEFAULT_ZONES;
+  return Array.isArray(z) ? z : DEFAULT_ZONES;
+}
+function tzDiff(d, tz) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(d).reduce((a, p) => (a[p.type] = p.value, a), {});
+    const tUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, (+parts.hour) % 24, +parts.minute);
+    const lUtc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes());
+    const dm = Math.round((tUtc - lUtc) / 60000);
+    if (!dm) return 'Same time';
+    const sign = dm > 0 ? '+' : '-', abs = Math.abs(dm), h = Math.floor(abs / 60), m = abs % 60;
+    return sign + h + (m ? ':' + String(m).padStart(2, '0') : '') + 'h';
+  } catch (e) { return ''; }
 }
 function renderWorldClock(d) {
-  const zones = getZones();
+  const zones = getZones().slice(0, 3);
   const list = $('wc-list');
   list.innerHTML = '';
+  list.dataset.n = zones.length;
+  if (!zones.length) {
+    const empty = document.createElement('div');
+    empty.className = 'wc-sub';
+    empty.textContent = 'Tap Edit to add up to 3 timezones.';
+    list.append(empty);
+    return;
+  }
   zones.forEach(z => {
     const row = document.createElement('div');
     row.className = 'wc-row';
@@ -546,7 +577,9 @@ function renderWorldClock(d) {
     const sub = document.createElement('div');
     sub.className = 'wc-sub';
     try {
-      sub.textContent = d.toLocaleDateString([], { timeZone: z.tz, weekday: 'short', day: 'numeric', month: 'short' });
+      const dt = d.toLocaleDateString([], { timeZone: z.tz, weekday: 'short', day: 'numeric', month: 'short' });
+      const diff = tzDiff(d, z.tz);
+      sub.textContent = diff ? dt + ' · ' + diff : dt;
     } catch (e) { sub.textContent = z.tz; }
     left.append(city, sub);
     const tm = document.createElement('div');
@@ -1488,18 +1521,19 @@ function openWorldClockEditor() {
 
     if (!term) {
       cur.forEach((z, idx) => {
-        addRow(ul, z.name, z.tz + ' • ' + fmtTz(z.tz), true, () => {
+        const rm = () => {
           const next = cur.filter((_, i) => i !== idx);
-          L.wcZones = JSON.stringify(next.length ? next : DEFAULT_ZONES);
+          L.wcZones = JSON.stringify(next);
           renderWorldClock(new Date());
           draw('');
-        }, '✕', () => {
-          const next = cur.filter((_, i) => i !== idx);
-          L.wcZones = JSON.stringify(next.length ? next : DEFAULT_ZONES);
-          renderWorldClock(new Date());
-          draw('');
-        });
+        };
+        addRow(ul, z.name, z.tz + ' • ' + fmtTz(z.tz) + ' (' + tzDiff(nowD, z.tz) + ')', true, rm, '✕', rm);
       });
+    }
+
+    if (cur.length >= 3) {
+      addMsg(ul, 'Maximum 3 timezones selected. Remove one above to add another.');
+      return;
     }
 
     const matches = (term ? allTz.filter(x => x.name.toLowerCase().includes(term) || x.tz.toLowerCase().includes(term)) : allTz)
@@ -1507,9 +1541,9 @@ function openWorldClockEditor() {
       .slice(0, 40);
     if (!matches.length) addMsg(ul, 'No matching timezones.');
     matches.forEach(item => {
-      addRow(ul, item.name, item.tz + ' • ' + fmtTz(item.tz), false, () => {
-        const next = cur.length >= 3 ? [...cur.slice(1), item] : [...cur, item];
-        L.wcZones = JSON.stringify(next);
+      addRow(ul, item.name, item.tz + ' • ' + fmtTz(item.tz) + ' (' + tzDiff(nowD, item.tz) + ')', false, () => {
+        if (cur.length >= 3) { toast('Max 3 timezones — remove one first'); return; }
+        L.wcZones = JSON.stringify([...cur, item]);
         renderWorldClock(new Date());
         draw('');
       });
