@@ -239,6 +239,7 @@ body.amb #clock{font-weight:200}
   </ol>
   <input id="cid" placeholder="Client ID" autocomplete="off" autocapitalize="off" spellcheck="false">
   <button id="go" class="btn">Connect Spotify</button>
+  <button id="setup-back" class="btn ghost">Back to Clock</button>
   <p id="err" role="alert"></p>
   <p id="fnote" class="note hide">Note: Spotify OAuth requires <code>https://</code> or <code>http://127.0.0.1</code> — opening this file directly via <code>file://</code> will not work.</p>
   <p class="note">Controlling playback needs Spotify Premium. Your login is stored only on this device.</p>
@@ -567,7 +568,7 @@ function loadLastPlay() {
 }
 
 async function poll() {
-  if (document.hidden) return;
+  if (document.hidden || !L.refresh) return;
   if (Date.now() < hold) { schedulePoll(); return; }
   try {
     const r = await api('/me/player?additional_types=track,episode');
@@ -792,6 +793,7 @@ function lastPlayBody() {
 }
 
 async function cmd(path, m = 'POST') {
+  if (!L.refresh) { openSetup(); return false; }
   try {
     if (path === 'play' && (!st || st._cached)) {
       // No live Spotify session: send the last playlist/song straight to Spotify instead of a plain resume
@@ -1072,6 +1074,7 @@ async function loadLikedPage(ul, path, uris, reqId, sig) {
 }
 
 async function openPanel(kind) {
+  if (!L.refresh) { openSetup(); return; }
   const p = $('panel');
   if (p.dataset.k === kind && p.classList.contains('open')) return closePanel();
   if (panelAbort) panelAbort.abort();
@@ -1344,13 +1347,22 @@ function setWx(on) {
 })();
 
 /* ---------- start ---------- */
+function openSetup() {
+  document.body.classList.remove('live');
+  $('player').classList.add('hide');
+  $('setup').classList.remove('hide');
+}
+
 function start() {
   document.body.classList.add('live');
   $('setup').classList.add('hide'); $('player').classList.remove('hide');
-  tickClock(); render(); poll();
+  tickClock(); render(); if (L.refresh) poll(); updateWakeLock();
   window.addEventListener('resize', updateTitleScroll);
+  window.addEventListener('focus', updateWakeLock);
+  document.addEventListener('pointerdown', () => { if (!wl) updateWakeLock(); }, { passive: true });
+  document.addEventListener('keydown', () => { if (!wl) updateWakeLock(); }, { passive: true });
   window.addEventListener('offline', () => $('offdot').classList.remove('hide'));
-  window.addEventListener('online', () => { $('offdot').classList.add('hide'); poll(); });
+  window.addEventListener('online', () => { $('offdot').classList.add('hide'); if (L.refresh) poll(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       clearTimeout(pollTimer); clearTimeout(tickTimer); clearTimeout(endTimer); clearTimeout(clockTimer);
@@ -1416,9 +1428,11 @@ function start() {
     history.replaceState({}, '', REDIR);
   }
 
+  $('setup-back').onclick = () => start();
+
   if (!authFailed && L.refresh && L.scp !== SCOPE && L.cid) login();
-  else if (!authFailed && L.refresh) start();
-  else $('setup').classList.remove('hide');
+  else if (!authFailed) start();
+  else openSetup();
 })();
 </script>
 </body>
