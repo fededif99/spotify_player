@@ -208,8 +208,36 @@ body.amb #clock{font-weight:200}
 /* ===== Weather page (swipe the calendar) ===== */
 #idle-cal{position:relative}
 #wx{display:none;flex:1;min-height:0;flex-direction:column;justify-content:space-between;padding:6cqw 7cqw 8cqw}
-#idle-cal.wxon #wx{display:flex}
-#idle-cal.wxon #cal-head,#idle-cal.wxon #cal-grid{display:none}
+#idle-cal[data-page="1"] #wx{display:flex}
+#idle-cal[data-page="1"] #cal-head,#idle-cal[data-page="1"] #cal-grid{display:none}
+#idle-cal[data-page="2"] #wc{display:flex}
+#idle-cal[data-page="2"] #cal-head,#idle-cal[data-page="2"] #cal-grid{display:none}
+#wc{display:none;flex:1;min-height:0;flex-direction:column;justify-content:space-between;padding:6cqw 7cqw 8cqw}
+#wc-head{display:flex;justify-content:space-between;align-items:center;font-size:5.4cqw;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ff9f0a}
+#wc-edit{font-size:4cqw;font-weight:600;text-transform:none;letter-spacing:0;color:#ffffffb3;background:#ffffff14;padding:1.2cqw 3cqw;border-radius:999px}
+#wc-edit:active{background:#ffffff24}
+#panel[data-k="wc"] #out{display:none}
+#wc-q{margin:0 0 10px;padding:10px 12px;font-size:15px;border-radius:12px;border:1px solid #ffffff1a;background:#ffffff0f}
+#wc-list{display:flex;flex-direction:column;gap:3.2cqw}
+.wc-row{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #ffffff12;padding-bottom:2.2cqw}
+.wc-row:last-child{border-bottom:0;padding-bottom:0}
+.wc-city{font-size:5.4cqw;font-weight:600}
+.wc-sub{font-size:3.8cqw;opacity:.55;margin-top:.4cqw}
+.wc-time{font-size:7.6cqw;font-weight:300;font-variant-numeric:tabular-nums}
+#idle-time{cursor:pointer;transition:color .25s ease}
+#live-pill{display:none;align-items:center;gap:10px;margin-top:2vh;padding:7px 14px 7px 8px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff18;max-width:min(320px,42vw);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+body.idle.has-track #live-pill{display:flex}
+#live-pill img{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none}
+#live-pill span{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#live-eq{display:flex;align-items:flex-end;gap:2px;height:12px;flex:none}
+#live-eq i{width:2.5px;background:#1db954;border-radius:2px;height:4px}
+body.playing #live-eq i{animation:eq .7s ease-in-out infinite alternate}
+body.playing #live-eq i:nth-child(2){animation-delay:.2s}
+body.playing #live-eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{from{height:3px}to{height:12px}}
+#bat{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;padding:5px 10px;border-radius:999px;background:#ffffff14;opacity:.85;white-space:nowrap}
+#bat.chg{color:#30d158}
+#bat.low{color:#ff453a}
 #wx-loc{font-size:5.4cqw;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5ac8fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wx-now{display:flex;align-items:center;justify-content:space-between}
 #wx-temp{font-size:24cqw;font-weight:200;line-height:1;letter-spacing:-.03em}
@@ -224,8 +252,8 @@ body.amb #clock{font-weight:200}
 #cal-dots i{width:1.9cqw;height:1.9cqw;border-radius:50%;background:#fff;opacity:.25;transition:opacity .2s}
 #cal-dots i.on{opacity:.9}
 @keyframes pagein{from{opacity:0;transform:translateX(4cqw)}to{opacity:1;transform:none}}
-#idle-cal.wxon #wx,#idle-cal:not(.wxon) #cal-head,#idle-cal:not(.wxon) #cal-grid{animation:pagein .25s ease}
-@media (prefers-reduced-motion:reduce){#idle-cal #wx,#idle-cal #cal-head,#idle-cal #cal-grid{animation:none!important}}
+#idle-cal[data-page="1"] #wx,#idle-cal[data-page="2"] #wc,#idle-cal:not([data-page="1"]):not([data-page="2"]) #cal-head,#idle-cal:not([data-page="1"]):not([data-page="2"]) #cal-grid{animation:pagein .25s ease}
+@media (prefers-reduced-motion:reduce){#idle-cal #wx,#idle-cal #wc,#idle-cal #cal-head,#idle-cal #cal-grid,#live-eq i{animation:none!important}}
 </style>
 </head>
 <body>
@@ -249,6 +277,7 @@ body.amb #clock{font-weight:200}
   <div id="topbar">
     <span id="offdot" class="hide" title="Offline" aria-label="Offline"></span>
     <span id="clock"></span>
+    <span id="bat" class="hide" aria-label="Battery"></span>
     <button id="bamb" aria-label="Toggle ambient OLED mode" title="Ambient OLED mode (A)"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg></button>
   </div>
   <img id="art" alt="Album cover" style="visibility:hidden">
@@ -263,7 +292,8 @@ body.amb #clock{font-weight:200}
     </div>
     <div id="idle">
       <div id="idle-left">
-        <div id="idle-time"></div>
+        <div id="idle-time" title="Tap to change clock style"></div>
+        <button id="live-pill" aria-label="Return to player"><img id="live-art" alt=""><span id="live-name"></span><span id="live-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
       </div>
       <div id="idle-cal" aria-label="Calendar">
         <div id="cal-head"></div>
@@ -274,7 +304,11 @@ body.amb #clock{font-weight:200}
           <div id="wx-cond"></div>
           <div id="wx-row"></div>
         </div>
-        <div id="cal-dots" aria-hidden="true"><i class="on"></i><i></i></div>
+        <div id="wc" aria-label="World Clock">
+          <div id="wc-head"><span>World Clock</span><button id="wc-edit" aria-label="Edit world clock cities">Edit</button></div>
+          <div id="wc-list"></div>
+        </div>
+        <div id="cal-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
       </div>
     </div>
     <div id="prog">
@@ -489,13 +523,50 @@ function renderCalendar(d) {
   }
 }
 
+const DEFAULT_ZONES = [
+  { name: 'London', tz: 'Europe/London' },
+  { name: 'New York', tz: 'America/New_York' },
+  { name: 'Tokyo', tz: 'Asia/Tokyo' }
+];
+function getZones() {
+  const z = readJson('wcZones');
+  return Array.isArray(z) && z.length ? z : DEFAULT_ZONES;
+}
+function renderWorldClock(d) {
+  const zones = getZones();
+  const list = $('wc-list');
+  list.innerHTML = '';
+  zones.forEach(z => {
+    const row = document.createElement('div');
+    row.className = 'wc-row';
+    const left = document.createElement('div');
+    const city = document.createElement('div');
+    city.className = 'wc-city';
+    city.textContent = z.name;
+    const sub = document.createElement('div');
+    sub.className = 'wc-sub';
+    try {
+      sub.textContent = d.toLocaleDateString([], { timeZone: z.tz, weekday: 'short', day: 'numeric', month: 'short' });
+    } catch (e) { sub.textContent = z.tz; }
+    left.append(city, sub);
+    const tm = document.createElement('div');
+    tm.className = 'wc-time';
+    try {
+      tm.textContent = d.toLocaleTimeString([], { timeZone: z.tz, hour: 'numeric', minute: '2-digit' });
+    } catch (e) { tm.textContent = '--:--'; }
+    row.append(left, tm);
+    list.append(row);
+  });
+}
+
 function tickClock() {
   const d = new Date();
   const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   $('clock').textContent = t;
   $('idle-time').textContent = t;
   renderCalendar(d);
-  if (wxOn && document.body.classList.contains('idle')) loadWeather(false);
+  renderWorldClock(d);
+  if (calPage === 1 && document.body.classList.contains('idle')) loadWeather(false);
   clearTimeout(clockTimer);
   if (!document.hidden) clockTimer = setTimeout(tickClock, (60 - d.getSeconds()) * 1000 - d.getMilliseconds() + 50);
 }
@@ -665,6 +736,13 @@ function render() {
   const isDj = !!(st && st.context && st.context.uri === DJ_URI);
   const showClock = modeOverride === 'clock' || (modeOverride !== 'player' && !it && !(st && st.is_playing));
   document.body.classList.toggle('idle', showClock);
+  document.body.classList.toggle('has-track', !!it);
+  document.body.classList.toggle('playing', !!(st && st.is_playing));
+  if (it) {
+    $('live-name').textContent = it.name;
+    const limg = ((alb && alb.images && (alb.images[2] || alb.images[0])) || (it.images && it.images[0]) || {}).url || '';
+    if (limg) $('live-art').src = limg;
+  }
 
   const applyMeta = () => {
     const cur = st && st.item;
@@ -1327,13 +1405,35 @@ async function loadWeather(force) {
   wxBusy = false;
 }
 
-function setWx(on) {
-  wxOn = on;
-  $('idle-cal').classList.toggle('wxon', on);
+let calPage = 0;
+function setCalPage(p) {
+  calPage = ((p % 3) + 3) % 3;
+  $('idle-cal').dataset.page = calPage;
   const dots = $('cal-dots').children;
-  dots[0].classList.toggle('on', !on); dots[1].classList.toggle('on', on);
-  if (on) loadWeather(false);
+  for (let i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i === calPage);
+  if (calPage === 1) loadWeather(false);
 }
+
+const CLOCK_STYLES = [
+  { color: '#fff', weight: '200' },
+  { color: '#fff', weight: '600' },
+  { color: '#ff6961', weight: '300' },
+  { color: '#5ac8fa', weight: '300' },
+  { color: '#30d158', weight: '300' }
+];
+function applyClockStyle(idx) {
+  const s = CLOCK_STYLES[idx % CLOCK_STYLES.length];
+  $('idle-time').style.color = s.color;
+  $('idle-time').style.fontWeight = s.weight;
+}
+applyClockStyle(Number(L.clockStyle) || 0);
+$('idle-time').onclick = e => {
+  e.stopPropagation();
+  const next = ((Number(L.clockStyle) || 0) + 1) % CLOCK_STYLES.length;
+  L.clockStyle = String(next);
+  applyClockStyle(next);
+};
+$('live-pill').onclick = e => { e.stopPropagation(); toggleMode('player'); };
 
 (() => {
   const c = $('idle-cal'); let x0 = null, y0 = 0;
@@ -1341,10 +1441,99 @@ function setWx(on) {
   c.addEventListener('pointerup', e => {
     if (x0 == null) return;
     const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { swipedAt = Date.now(); setWx(!wxOn); }
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { swipedAt = Date.now(); setCalPage(calPage + (dx < 0 ? 1 : -1)); }
   }, { passive: true });
   c.addEventListener('pointercancel', () => { x0 = null; }, { passive: true });
 })();
+
+function openWorldClockEditor() {
+  const p = $('panel');
+  if (panelAbort) panelAbort.abort();
+  p.dataset.k = 'wc';
+  p.classList.add('open');
+  $('backdrop').classList.add('open');
+  $('pback').classList.add('hide');
+  $('ptitle').textContent = 'World Clock';
+  const ul = $('list');
+  const allTz = (Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : [
+    'Europe/London', 'Europe/Paris', 'Europe/Rome', 'Europe/Berlin', 'Europe/Madrid',
+    'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'America/Toronto', 'America/Sao_Paulo',
+    'Asia/Tokyo', 'Asia/Seoul', 'Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Singapore', 'Asia/Dubai', 'Asia/Kolkata',
+    'Australia/Melbourne', 'Australia/Sydney', 'Australia/Perth', 'Pacific/Auckland', 'UTC'
+  ]).map(tz => ({ tz, name: tz.split('/').pop().replace(/_/g, ' ') }));
+
+  const draw = (q = '') => {
+    ul.innerHTML = '';
+    const inp = document.createElement('input');
+    inp.id = 'wc-q';
+    inp.placeholder = 'Search city or timezone (max 3)…';
+    inp.value = q;
+    inp.autocomplete = 'off';
+    inp.oninput = () => {
+      const pos = inp.selectionStart;
+      draw(inp.value);
+      const next = $('wc-q');
+      next.focus();
+      next.setSelectionRange(pos, pos);
+    };
+    const liInp = document.createElement('li');
+    liInp.style.border = '0';
+    liInp.append(inp);
+    ul.append(liInp);
+
+    const cur = getZones();
+    const nowD = new Date();
+    const fmtTz = tz => { try { return nowD.toLocaleTimeString([], { timeZone: tz, hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
+    const term = q.trim().toLowerCase();
+
+    if (!term) {
+      cur.forEach((z, idx) => {
+        addRow(ul, z.name, z.tz + ' • ' + fmtTz(z.tz), true, () => {
+          const next = cur.filter((_, i) => i !== idx);
+          L.wcZones = JSON.stringify(next.length ? next : DEFAULT_ZONES);
+          renderWorldClock(new Date());
+          draw('');
+        }, '✕', () => {
+          const next = cur.filter((_, i) => i !== idx);
+          L.wcZones = JSON.stringify(next.length ? next : DEFAULT_ZONES);
+          renderWorldClock(new Date());
+          draw('');
+        });
+      });
+    }
+
+    const matches = (term ? allTz.filter(x => x.name.toLowerCase().includes(term) || x.tz.toLowerCase().includes(term)) : allTz)
+      .filter(x => !cur.some(c => c.tz === x.tz))
+      .slice(0, 40);
+    if (!matches.length) addMsg(ul, 'No matching timezones.');
+    matches.forEach(item => {
+      addRow(ul, item.name, item.tz + ' • ' + fmtTz(item.tz), false, () => {
+        const next = cur.length >= 3 ? [...cur.slice(1), item] : [...cur, item];
+        L.wcZones = JSON.stringify(next);
+        renderWorldClock(new Date());
+        draw('');
+      });
+    });
+  };
+  draw('');
+}
+$('wc-edit').onclick = e => { e.stopPropagation(); openWorldClockEditor(); };
+
+if (navigator.getBattery) {
+  navigator.getBattery().then(b => {
+    const drawBat = () => {
+      const pct = Math.round(b.level * 100);
+      const el = $('bat');
+      el.classList.remove('hide', 'chg', 'low');
+      if (b.charging) el.classList.add('chg');
+      else if (pct <= 20) el.classList.add('low');
+      el.textContent = (b.charging ? '⚡ ' : '') + pct + '%';
+    };
+    drawBat();
+    b.addEventListener('levelchange', drawBat);
+    b.addEventListener('chargingchange', drawBat);
+  }).catch(() => {});
+}
 
 /* ---------- start ---------- */
 function openSetup() {
