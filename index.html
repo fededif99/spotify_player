@@ -116,15 +116,17 @@ body{
 #topbar{position:static;grid-column:1/-1;gap:12px;opacity:.92;pointer-events:none}
 #topbar button{pointer-events:auto}
 #clock{order:-1;margin-right:auto;font-size:clamp(22px,7vh,46px);font-weight:300;letter-spacing:-.02em;line-height:1;transition:opacity .25s ease}
-#bamb{width:clamp(42px,11vh,54px);height:clamp(42px,11vh,54px);padding:0;border-radius:999px;background:#ffffff14;display:grid;place-items:center}
+#bamb{width:clamp(42px,11vh,54px);height:clamp(42px,11vh,54px);padding:0;border-radius:999px;background:#ffffff14;display:grid;place-items:center;transition:transform .2s cubic-bezier(.22,1,.36,1),background .2s ease}
+#bamb:active{transform:scale(.9);background:#ffffff24}
 #bamb svg{width:clamp(22px,5.5vh,28px);height:clamp(22px,5.5vh,28px);fill:#fff}
 
-#player{grid-template-rows:auto 1fr;gap:1.5vh 3.5vw;padding:max(10px,2vh) 4vw max(14px,2.5vh)}
+#player{grid-template-rows:auto 1fr;gap:1.5vh 3.5vw;padding:max(10px,2vh) 4vw max(14px,2.5vh);transition:filter .5s ease}
 #art{
   height:var(--box);border-radius:28px;
   box-shadow:0 24px 64px #000b,0 20px 84px -6px var(--bg);
-  transition:opacity .35s ease,transform .35s cubic-bezier(.22,1,.36,1);
+  transition:opacity .38s ease,transform .45s cubic-bezier(.22,1,.36,1),box-shadow .6s ease;
 }
+body.live:not(.playing) #art{transform:scale(.95);box-shadow:0 12px 36px #0009,0 10px 44px -8px var(--bg)}
 #player #info{
   background:transparent;border:0;border-radius:0;
   padding:1vh 1.6vw;gap:2.6vh;align-self:center;justify-content:center;
@@ -151,7 +153,8 @@ body{
 
 /* Controls: StandBy-style large borderless white transport icons */
 #ctl{order:2;gap:clamp(18px,4.5vw,52px);justify-content:center}
-#ctl button{min-width:52px;min-height:52px;padding:8px}
+#ctl button{min-width:52px;min-height:52px;padding:8px;transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .18s ease}
+#ctl button:active{transform:scale(.86)}
 #ctl svg{width:clamp(38px,10vh,56px);height:clamp(38px,10vh,56px)}
 #ctl .sk svg{width:clamp(30px,7.6vh,44px);height:clamp(30px,7.6vh,44px)}
 #ctl #pp{width:clamp(68px,17vh,96px);height:clamp(68px,17vh,96px);background:transparent}
@@ -199,7 +202,7 @@ body.amb #sec-ctl{display:none!important}
 #cal-grid .cal-d.wknd{color:#8e8e93;font-weight:600}
 #cal-grid .cal-d.today{background:#ff5e57;color:#fff;font-weight:800}
 body.idle{background:#000!important}
-body.idle #player{grid-template-columns:1fr 1fr;gap:1.5vh 5vw;padding:max(10px,2vh) 5vw max(14px,2.5vh)}
+body.idle #player{grid-template-columns:1fr 1fr;gap:1.5vh 5vw}
 body.idle #topbar #clock{display:none}
 body.idle #topbar{justify-content:flex-end}
 body.idle #art,body.idle #meta-row,body.idle #prog,body.idle #ctl,body.idle #sec-ctl,body.idle #vol-row,body.idle #tabs{display:none!important}
@@ -272,8 +275,11 @@ body.playing #live-eq i:nth-child(3){animation-delay:.4s}
 #cal-dots{position:absolute;left:0;right:0;bottom:3cqw;display:flex;justify-content:center;gap:1.8cqw}
 #cal-dots i{width:1.9cqw;height:1.9cqw;border-radius:50%;background:#fff;opacity:.25;transition:opacity .2s}
 #cal-dots i.on{opacity:.9}
-@keyframes pagein{from{opacity:0;transform:translateX(4cqw)}to{opacity:1;transform:none}}
-#idle-cal[data-page="1"] #wx,#idle-cal[data-page="2"] #wc,#idle-cal:not([data-page="1"]):not([data-page="2"]) #cal-head,#idle-cal:not([data-page="1"]):not([data-page="2"]) #cal-grid{animation:pagein .25s ease}
+@keyframes viewIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+body.idle #idle-left,body.idle #idle-cal{animation:viewIn .38s cubic-bezier(.22,1,.36,1)}
+body.live:not(.idle) #art,body.live:not(.idle) #player #info{animation:viewIn .38s cubic-bezier(.22,1,.36,1)}
+@keyframes pagein{from{opacity:0;transform:translateX(4cqw) scale(.98)}to{opacity:1;transform:none}}
+#idle-cal[data-page="1"] #wx,#idle-cal[data-page="2"] #wc,#idle-cal:not([data-page="1"]):not([data-page="2"]) #cal-head,#idle-cal:not([data-page="1"]):not([data-page="2"]) #cal-grid{animation:pagein .32s cubic-bezier(.22,1,.36,1)}
 @media (prefers-reduced-motion:reduce){#idle-cal #wx,#idle-cal #wc,#idle-cal #cal-head,#idle-cal #cal-grid,#live-eq i{animation:none!important}}
 </style>
 </head>
